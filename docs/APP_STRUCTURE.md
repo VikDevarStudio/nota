@@ -38,23 +38,24 @@ nota/
 └─ tests/ (unit: totals, status machine; e2e Playwright: skenario UAT)
 ```
 
-## 2. Database (Postgres / Supabase)
+## 2. Database (Postgres / Supabase), sesuai `supabase/migrations`
 | Tabel | Kolom inti |
 |---|---|
-| profiles | id (auth.users), role `customer`/`owner`, nama, no_hp |
-| restaurants | id, owner_id, nama, slug, alamat, foto_url, jenis, is_open, jam (jsonb per hari) |
-| categories | id, restaurant_id, nama, urutan |
-| menu_items | id, restaurant_id, category_id, nama, deskripsi, harga (int, rupiah), foto_url, is_available |
-| tables | id, restaurant_id, nomor, kapasitas, bisa_reservasi, aktif, qr_token (unik, S4) |
-| payment_methods | restaurant_id, qris bool, transfer bool, ewallet bool, info rekening |
-| orders | id (kode A-0412), restaurant_id, customer_id, tipe `dine_in`/`bawa_pulang`, table_id, status `baru`/`diproses`/`siap`/`selesai`/`dibatalkan`, catatan, total, created_at, pickup_at (S4 pre-order bawa pulang), accepted_at, ready_at, completed_at (S4 waktu tunggu), payment_attempts (maks 3) |
-| order_items | order_id, menu_item_id, qty, harga_satuan, subtotal |
-| payments | id, order_id/reservation_id, metode, status `belum_bayar`/`lunas`/`gagal`/`kedaluwarsa`, gateway_ref, expires_at, paid_at |
-| reservations | id (R-0219), restaurant_id, customer_id, tanggal, jam, jumlah_orang, table_id, status `menunggu`/`dikonfirmasi`/`selesai`/`dibatalkan`, deposit |
-| notifications | id, user_id, judul, isi, link, dibaca, created_at |
-| platform_billing (S4) | restaurant_id, periode (bulan), biaya_langganan, fee_persen, omzet_lunas, total_tagihan (view atau tabel bulanan) |
+| profiles | id (= auth.users), role `customer`/`owner`, full_name, phone |
+| restaurants | id, owner_id (unik: 1 outlet per owner), name, slug, address, cuisine, photo_url, is_open, opening_hours (jsonb per hari), order_prefix, order_seq, reservation_seq, setup_step 0–3 |
+| categories | id, restaurant_id, name, sort |
+| menu_items | id, restaurant_id, category_id, name, description, price (int rupiah), photo_url, is_available, sort |
+| tables | id, restaurant_id, number, capacity, reservable, active, qr_token (S4) |
+| payment_settings | restaurant_id, online_enabled, qris, transfer, ewallet, bank_name/account/holder, ewallet_number |
+| orders | id, code (A-0412), restaurant_id, customer_id, type `dine_in`/`bawa_pulang`, table_id, status `baru`/`diproses`/`siap`/`selesai`/`dibatalkan`, note, total (dihitung DB), pickup_at (S4), accepted_at / ready_at / completed_at (S4 waktu tunggu), cancelled_at, cancelled_by, payment_attempts (maks 3) |
+| order_items | order_id, menu_item_id, name (snapshot), unit_price, qty, subtotal (generated) |
+| payments | id, order_id XOR reservation_id, method, status `belum_bayar`/`lunas`/`gagal`/`kedaluwarsa`, amount, gateway_ref, expires_at, paid_at |
+| reservations | id, code (R-0219), restaurant_id, customer_id, date, time, party_size, table_id, status `menunggu`/`dikonfirmasi`/`selesai`/`dibatalkan`, deposit (default 50.000) |
+| notifications | id, user_id, title, body, link, read, created_at |
+| platform_billing (S4) | view: restaurant, periode, biaya langganan, fee, omzet lunas, total tagihan |
 
-RLS: customer hanya baca/tulis order & reservasi miliknya; owner hanya data restorannya; menu/restoran publik read-only. Trigger: perubahan status order/payment/reservasi → insert notifications (FR-11). Realtime: subscribe `orders`, `payments`, `notifications`.
+Storage: bucket `menu-photos` (publik baca, owner tulis di folder `<restaurant_id>/`, maks 2 MB).
+RPC: `create_order()` (harga & total dihitung di DB). Trigger: kode pesanan/reservasi, state machine status, notifikasi (FR-11). RLS: customer hanya data miliknya; owner hanya restorannya; katalog publik read-only. Grant API eksplisit (project Supabase baru tidak memberi grant default). Realtime: `orders`, `payments`, `notifications`, `reservations`. Uji: `npm run test:db`.
 
 ## 3. Alur penting
 - **Pesan (FR-08):** keranjang di client → `orders` + `order_items` (harga diambil ulang di server, total dihitung server) → `api/payments/create` → tagihan (QRIS/VA/e-wallet) → webhook Midtrans → `payments.lunas` → order tampil di Owner (realtime).
