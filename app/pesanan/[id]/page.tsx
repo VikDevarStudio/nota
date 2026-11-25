@@ -2,10 +2,13 @@ import { Check } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CancelOrder } from "@/components/customer/cancel-order";
 import { Loading } from "@/components/customer/loading";
+import { methodLabel } from "@/components/customer/pay-method";
 import { StatusMark, type OrderStatusValue } from "@/components/customer/order-status";
-import { BawaPulangBadge, Stamp, TableBadge, TearLine, TicketCard, TopBar } from "@/components/ui";
-import { getOrder } from "@/lib/data/orders";
+import { RealtimeRefresh } from "@/components/realtime-refresh";
+import { BawaPulangBadge, Button, Stamp, TableBadge, TearLine, TicketCard, TopBar } from "@/components/ui";
+import { getOrder, payState } from "@/lib/data/orders";
 import { formatJam, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Status pesanan" };
@@ -51,9 +54,19 @@ async function OrderDetail({ params }: { params: PageProps<"/pesanan/[id]">["par
   const order = await getOrder(id);
   if (!order) notFound();
   const cancelled = order.status === "dibatalkan";
+  const paid = payState(order) === "lunas";
+  const paidPayment = order.payments.find((p) => p.status === "lunas");
+  const canPay = !paid && !cancelled && order.status !== "selesai";
 
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6">
+      <RealtimeRefresh
+        channel={`order-${order.id}`}
+        watch={[
+          { table: "orders", filter: `id=eq.${order.id}` },
+          { table: "payments", filter: `order_id=eq.${order.id}` },
+        ]}
+      />
       <TicketCard bodyClassName="p-0">
         <div className="flex flex-col gap-3 p-4">
           <div className="flex items-start justify-between gap-3">
@@ -85,12 +98,29 @@ async function OrderDetail({ params }: { params: PageProps<"/pesanan/[id]">["par
             <span className="font-sans text-body font-semibold">Total</span>
             <span className="num text-section">{formatRupiah(order.total)}</span>
           </div>
-          {!cancelled && (
+          {paid ? (
             <div className="flex flex-col items-start gap-1.5">
-              <Stamp tone="error">Belum bayar</Stamp>
-              <p className="text-small text-ink-2">Pembayaran tersedia di langkah berikutnya</p>
+              <Stamp tone="ok">Lunas</Stamp>
+              <p className="text-small text-ink-2 tabular">
+                Dibayar lewat {methodLabel(paidPayment?.method)}
+                {paidPayment?.paid_at ? ` · ${formatJam(paidPayment.paid_at)}` : ""}
+              </p>
+            </div>
+          ) : (
+            !cancelled && <Stamp tone="error" className="self-start">Belum bayar</Stamp>
+          )}
+          {cancelled && (
+            <div className="flex flex-col items-start gap-1.5">
+              <Stamp tone="error">Dibatalkan</Stamp>
+              {order.cancel_reason && <p className="text-small text-ink-2">Alasan: {order.cancel_reason}</p>}
             </div>
           )}
+          {canPay && (
+            <Button variant="dark" fullWidth href={`/bayar/${order.id}`}>
+              Bayar sekarang
+            </Button>
+          )}
+          {order.status === "baru" && <CancelOrder orderId={order.id} code={order.code} />}
         </div>
       </TicketCard>
     </main>

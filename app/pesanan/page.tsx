@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loading } from "@/components/customer/loading";
 import { StatusMark } from "@/components/customer/order-status";
-import { Button, TicketCard } from "@/components/ui";
-import { listMyOrders } from "@/lib/data/orders";
+import { Button, Stamp, TicketCard } from "@/components/ui";
+import { listMyOrders, payState } from "@/lib/data/orders";
 import { formatJam, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Pesanan" };
@@ -25,7 +25,11 @@ async function Orders() {
           <TicketCard href={`/pesanan/${o.id}`}>
             <div className="flex items-start justify-between gap-3">
               <span className="min-w-0 truncate font-display text-sub font-semibold">{o.restaurant?.name}</span>
-              <StatusMark status={o.status} />
+              <div className="flex shrink-0 items-center gap-2">
+                {o.status !== "dibatalkan" &&
+                  (payState(o) === "lunas" ? <Stamp tone="ok">Lunas</Stamp> : <Stamp tone="error">Belum bayar</Stamp>)}
+                <StatusMark status={o.status} />
+              </div>
             </div>
             <p className="mt-1 text-small text-ink-2 tabular">
               {o.type === "dine_in" && o.table ? (

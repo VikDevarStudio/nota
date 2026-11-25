@@ -24,12 +24,13 @@ async function Settings() {
         <CaretRight size={20} className="shrink-0 text-ink-2" />
       </Link>
       <OpenToggle isOpen={r.is_open} />
-      <div aria-disabled="true" className={`${rowCls} bg-sheet shadow-none`}>
+      <Link href="/owner/pengaturan/pembayaran" className={`press ${rowCls}`}>
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-body font-semibold text-ink-3">Metode pembayaran</span>
-          <span className="block font-sans text-small text-ink-3">Segera hadir</span>
+          <span className="block font-sans text-body font-semibold text-ink">Metode pembayaran</span>
+          <span className="block truncate font-sans text-small text-ink-2">QRIS, transfer bank, e-wallet</span>
         </span>
-      </div>
+        <CaretRight size={20} className="shrink-0 text-ink-2" />
+      </Link>
       <form action="/auth/keluar" method="post" className="pt-3">
         <Button type="submit" variant="destructive" fullWidth>
           Keluar
