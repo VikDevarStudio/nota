@@ -1,0 +1,39 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export type Role = "customer" | "owner";
+export type CurrentUser = { id: string; email: string | null; role: Role; fullName: string | null };
+
+/** Data Access Layer: the one place that reads the session. Must be called inside <Suspense>. */
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const sub = claims?.claims?.sub;
+  if (!sub) return null;
+  const { data: profile } = await supabase.from("profiles").select("role, full_name").eq("id", sub).single();
+  return {
+    id: sub,
+    email: (claims.claims.email as string | undefined) ?? null,
+    role: (profile?.role as Role | undefined) ?? "customer",
+    fullName: profile?.full_name ?? null,
+  };
+}
+
+/** Redirects to /masuk when signed out, and to the other app's home when the role does not match. */
+export async function requireRole(role: Role, next = "/"): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/masuk?next=${encodeURIComponent(next)}`);
+  if (user.role !== role) redirect(homeFor(user.role));
+  return user;
+}
+
+export function homeFor(role: Role) {
+  return role === "owner" ? "/owner/ringkasan" : "/jelajah";
+}
+
+/** Only same-site relative paths are allowed as post-login targets (no open redirect). */
+export function safeNext(next: string | null | undefined): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
+  return next;
+}
