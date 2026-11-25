@@ -109,14 +109,15 @@ async function ownerId(email: string, name: string): Promise<string> {
   return id;
 }
 
-async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {
+async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<NonNullable<T>> {
   const { data, error } = await p;
   if (error) throw new Error(error.message);
-  return data;
+  return data as NonNullable<T>;
 }
 
 for (const s of seeds) {
-  const existing = await must(db.from("restaurants").select("id").eq("slug", s.restaurant.slug).maybeSingle());
+  const { data: existing, error: findError } = await db.from("restaurants").select("id").eq("slug", s.restaurant.slug).maybeSingle();
+  if (findError) throw new Error(findError.message);
   if (existing && !reset) {
     console.log(`• ${s.restaurant.name}: sudah ada, dilewati (pakai --reset untuk membuat ulang)`);
     continue;
