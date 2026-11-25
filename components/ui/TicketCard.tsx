@@ -16,7 +16,8 @@ type Props = {
 
 export function TicketCard({ image, href, notchClassName, className, bodyClassName, children }: Props) {
   const cls = cx(
-    "block overflow-hidden rounded-ticket bg-white text-left shadow-l2 transition-[box-shadow,transform] duration-200",
+    // shrink-0: overflow-hidden drops the flex min-height, so inside a scrolling flex column the card would get squashed.
+    "block shrink-0 overflow-hidden rounded-ticket bg-white text-left shadow-l2 transition-[box-shadow,transform] duration-200",
     href && "hover:shadow-l3 active:scale-[0.98] active:duration-100",
     className,
   );
