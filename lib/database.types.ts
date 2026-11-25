@@ -99,14 +99,17 @@ export type Database = {
         Row: {
           amount: number; created_at: string; expires_at: string | null; gateway_ref: string | null; id: string; method: PaymentMethod;
           order_id: string | null; paid_at: string | null; reservation_id: string | null; status: PaymentStatus;
+          redirect_url: string | null; gateway_status: string | null;
         };
         Insert: {
           amount: number; created_at?: string; expires_at?: string | null; gateway_ref?: string | null; id?: string; method: PaymentMethod;
           order_id?: string | null; paid_at?: string | null; reservation_id?: string | null; status?: PaymentStatus;
+          redirect_url?: string | null; gateway_status?: string | null;
         };
         Update: {
           amount?: number; created_at?: string; expires_at?: string | null; gateway_ref?: string | null; id?: string; method?: PaymentMethod;
           order_id?: string | null; paid_at?: string | null; reservation_id?: string | null; status?: PaymentStatus;
+          redirect_url?: string | null; gateway_status?: string | null;
         };
         Relationships: [
           { foreignKeyName: "payments_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },

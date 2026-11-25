@@ -268,3 +268,28 @@ export async function deleteTable(id: string): Promise<ActionResult> {
   updateTag(CATALOG_TAG);
   return OK;
 }
+
+// ── FR-12: metode pembayaran ─────────────────────────────────────────────
+const paymentSchema = z.object({
+  online_enabled: z.boolean(),
+  qris: z.boolean(),
+  transfer: z.boolean(),
+  ewallet: z.boolean(),
+  bank_name: z.string().trim().max(40).nullable(),
+  bank_account: z.string().trim().max(40).nullable(),
+  bank_holder: z.string().trim().max(80).nullable(),
+  ewallet_number: z.string().trim().max(30).nullable(),
+});
+
+/** Saves which online methods customers can use (Snap channels follow these switches). */
+export async function savePaymentSettings(raw: z.input<typeof paymentSchema>): Promise<ActionResult> {
+  const { db, restaurant } = await requireRestaurant();
+  const parsed = paymentSchema.safeParse(raw);
+  if (!parsed.success) return fail("Data metode pembayaran tidak valid.");
+  const s = parsed.data;
+  if (s.online_enabled && !s.qris && !s.transfer && !s.ewallet) return fail("Aktifkan minimal satu metode, atau matikan pembayaran online.");
+  const { error } = await db.from("payment_settings").upsert({ restaurant_id: restaurant.id, ...s }, { onConflict: "restaurant_id" });
+  if (error) return fail(dbError(error.message));
+  updateTag(CATALOG_TAG);
+  return OK;
+}
