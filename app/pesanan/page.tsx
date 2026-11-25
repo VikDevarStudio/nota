@@ -1,25 +1,61 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Button } from "@/components/ui";
-import { getCurrentUser } from "@/lib/auth";
+import { Loading } from "@/components/customer/loading";
+import { StatusMark } from "@/components/customer/order-status";
+import { Button, TicketCard } from "@/components/ui";
+import { listMyOrders } from "@/lib/data/orders";
+import { formatJam, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Pesanan" };
 
-async function Greeting() {
-  const user = await getCurrentUser();
-  return <p className="text-small text-ink-2">Masuk sebagai {user?.email}</p>;
+async function Orders() {
+  const orders = await listMyOrders();
+  if (orders.length === 0) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <p className="text-body text-ink-2">Belum ada pesanan.</p>
+        <Button href="/jelajah">Jelajahi restoran</Button>
+      </div>
+    );
+  }
+  return (
+    <ul className="flex flex-col gap-3">
+      {orders.map((o) => (
+        <li key={o.id}>
+          <TicketCard href={`/pesanan/${o.id}`}>
+            <div className="flex items-start justify-between gap-3">
+              <span className="min-w-0 truncate font-display text-sub font-semibold">{o.restaurant?.name}</span>
+              <StatusMark status={o.status} />
+            </div>
+            <p className="mt-1 text-small text-ink-2 tabular">
+              {o.type === "dine_in" && o.table ? (
+                <>
+                  Dine-in · Meja <span className="num">{o.table.number}</span>
+                </>
+              ) : (
+                "Bawa pulang"
+              )}{" "}
+              · {formatJam(o.created_at)}
+            </p>
+            <div className="mt-2 flex items-center justify-between">
+              <span className="num text-body">{o.code}</span>
+              <span className="num text-body">{formatRupiah(o.total)}</span>
+            </div>
+          </TicketCard>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
-// FR-10 placeholder: proves customer auth + role guard. Order status + history arrive in Sprint 2-3.
 export default function PesananPage() {
   return (
-    <main className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-6 pb-6">
+    <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-6 pb-6">
       <h1 className="font-display text-title font-bold">Pesanan</h1>
-      <Suspense>
-        <Greeting />
+      <Suspense fallback={<Loading />}>
+        <Orders />
       </Suspense>
-      <p className="text-body text-ink-2">Belum ada pesanan.</p>
-      <form action="/auth/keluar" method="post">
+      <form action="/auth/keluar" method="post" className="mt-4">
         <Button type="submit" variant="secondary" size="compact">
           Keluar
         </Button>

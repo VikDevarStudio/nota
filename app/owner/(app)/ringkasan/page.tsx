@@ -1,47 +1,43 @@
+import { CaretRight } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Button, Panel, Pill } from "@/components/ui";
+import { OpenToggle } from "@/components/owner/open-toggle";
+import { SETUP_STEPS } from "@/components/owner/setup-header";
 import { getCurrentUser } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { getMyRestaurant } from "@/lib/data/owner";
 
 export const metadata: Metadata = { title: "Ringkasan" };
 
 async function Summary() {
-  const user = await getCurrentUser();
-  const supabase = await createClient();
-  const { data: restaurant } = await supabase
-    .from("restaurants")
-    .select("name, is_open, setup_step")
-    .eq("owner_id", user?.id ?? "")
-    .maybeSingle();
+  const [user, r] = await Promise.all([getCurrentUser(), getMyRestaurant()]);
+  if (!r) redirect("/owner/setup");
+  const next = Math.min(r.setup_step + 1, 3);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <p className="text-small text-ink-2">Halo, {user?.fullName ?? user?.email}</p>
-        <h1 className="font-display text-title font-bold">{restaurant?.name ?? "Ringkasan"}</h1>
+        <h1 className="font-display text-title font-bold">{r.name}</h1>
       </div>
-      {restaurant ? (
-        <Panel className="flex items-center justify-between">
-          <span className="text-body font-semibold">Status restoran</span>
-          {restaurant.is_open ? <Pill kind="buka">Buka</Pill> : <Pill kind="menunggu">Tutup</Pill>}
-        </Panel>
-      ) : (
-        <div className="flex flex-col gap-1 rounded-panel bg-hl-tint p-4">
-          <p className="text-body font-semibold">Lengkapi restoranmu</p>
-          <p className="text-small text-warn-tx">Langkah 1 dari 3 · Profil. Setup lengkap ada di Sprint 2.</p>
-        </div>
+      {r.setup_step < 3 && (
+        <Link href="/owner/setup" className="press flex items-center gap-3 rounded-panel bg-hl-tint p-4">
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="font-sans text-body font-semibold text-ink">Lengkapi restoranmu</span>
+            <span className="font-sans text-small text-warn-tx">
+              Langkah {next} dari 3 · {SETUP_STEPS[next - 1]}
+            </span>
+          </span>
+          <CaretRight size={20} className="shrink-0 text-warn-tx" />
+        </Link>
       )}
-      <form action="/auth/keluar" method="post">
-        <Button type="submit" variant="secondary" size="compact">
-          Keluar
-        </Button>
-      </form>
+      <OpenToggle isOpen={r.is_open} />
     </div>
   );
 }
 
-// FR-06 placeholder: proves owner auth + role guard + RLS. Dashboard tiles arrive in Sprint 4.
+// Dashboard tiles arrive in Sprint 4 (FR-06).
 export default function RingkasanPage() {
   return (
     <main className="flex flex-1 flex-col overflow-y-auto px-4 pt-6 pb-6">

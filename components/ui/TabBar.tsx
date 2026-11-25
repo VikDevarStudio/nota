@@ -13,6 +13,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cx } from "./cx";
 
 export type TabItem = { href: string; label: string; icon: Icon };
@@ -32,7 +33,7 @@ export const ownerTabs: TabItem[] = [
   { href: "/owner/pengaturan", label: "Pengaturan", icon: SlidersHorizontal },
 ];
 
-export function TabBar({
+function TabBarInner({
   items,
   activeHref,
   className,
@@ -77,5 +78,19 @@ export function TabBar({
         })}
       </ul>
     </nav>
+  );
+}
+
+type TabBarProps = Parameters<typeof TabBarInner>[0];
+
+/**
+ * usePathname() on a dynamic route must stream behind Suspense with cacheComponents,
+ * so the bar carries its own boundary (fallback keeps the 64px slot).
+ */
+export function TabBar(props: TabBarProps) {
+  return (
+    <Suspense fallback={<div aria-hidden className="mt-auto h-16 w-full shrink-0 bg-white shadow-nav" />}>
+      <TabBarInner {...props} />
+    </Suspense>
   );
 }
