@@ -1,0 +1,101 @@
+// Database tests (RLS, order state machine, server-side totals, notifications) on in-memory Postgres (PGlite).
+// Run: npm run test:db
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync } from "node:fs";
+const db = new PGlite();
+const q = (s, p) => db.query(s, p);
+// Minimal Supabase stubs
+await db.exec(`
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+create schema auth;
+create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}');
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create publication supabase_realtime;
+grant usage on schema public, auth to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+grant execute on function auth.uid() to anon, authenticated;
+`);
+import { readdirSync } from "node:fs";
+const dir = new URL("../migrations/", import.meta.url);
+for (const f of readdirSync(dir).sort()) await db.exec(readFileSync(new URL(f, dir), "utf8"));
+console.log("OK migration applied");
+
+const as = async (uid, fn) => {
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid ?? ""}', false);`);
+  try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub','',false);`); }
+};
+const expectErr = async (label, fn) => {
+  try { await fn(); console.log("FAIL (should be blocked):", label); process.exitCode = 1; }
+  catch (e) { console.log("OK blocked:", label, "->", e.message.slice(0, 70)); }
+};
+const ok = (label, cond) => { console.log(cond ? "OK" : "FAIL", label); if (!cond) process.exitCode = 1; };
+
+const owner = (await q(`insert into auth.users (email, raw_user_meta_data) values ('o@x','{"role":"owner","full_name":"Tini"}') returning id`)).rows[0].id;
+const cust = (await q(`insert into auth.users (email) values ('c@x') returning id`)).rows[0].id;
+const cust2 = (await q(`insert into auth.users (email) values ('c2@x') returning id`)).rows[0].id;
+ok("profile roles from metadata", (await q(`select role from profiles where id=$1`, [owner])).rows[0].role === "owner");
+
+const rid = await as(owner, async () => (await q(`insert into restaurants (owner_id,name,slug,is_open,order_seq) values ($1,'Warung Bu Tini','warung-bu-tini',true,411) returning id`, [owner])).rows[0].id);
+await expectErr("customer creates restaurant", () => as(cust, () => q(`insert into restaurants (owner_id,name,slug) values ($1,'X','x')`, [cust])));
+const items = await as(owner, async () => {
+  await q(`insert into tables (restaurant_id,number,capacity) values ($1,12,4),($1,13,4)`, [rid]);
+  await q(`update tables set active=false where number=13 and restaurant_id=$1`, [rid]);
+  return (await q(`insert into menu_items (restaurant_id,name,price,is_available) values ($1,'Nasi Ayam Penyet',28000,true),($1,'Tempe Mendoan',12000,true),($1,'Soto Ayam',24000,true),($1,'Gurame',65000,false) returning id`, [rid])).rows.map((r) => r.id);
+});
+await expectErr("customer edits menu price", async () => {
+  const r = await as(cust, () => q(`update menu_items set price=1 where restaurant_id=$1 returning id`, [rid]));
+  if (!r.rows.length) throw new Error("0 rows (RLS)");
+});
+await expectErr("owner changes own role", () => as(owner, () => q(`update profiles set role='customer' where id=$1`, [owner])));
+await db.exec("set role anon");
+const anonCount = (await q(`select count(*)::int n from menu_items`)).rows[0].n;
+await db.exec("reset role");
+ok("anon can read menu", anonCount === 4);
+
+const t12 = (await q(`select id from tables where number=12`)).rows[0].id;
+const t13 = (await q(`select id from tables where number=13`)).rows[0].id;
+const cart = JSON.stringify([{ menu_item_id: items[0], qty: 3 }, { menu_item_id: items[1], qty: 2 }, { menu_item_id: items[2], qty: 2 }]);
+const order = await as(cust, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb,'tanpa sambal')`, [rid, t12, cart])).rows[0]);
+ok(`order code A-0412 (got ${order.code})`, order.code === "A-0412");
+ok(`server total 156000 (got ${order.total})`, order.total === 156000);
+await expectErr("order with unavailable item", () => as(cust, () => q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, JSON.stringify([{ menu_item_id: items[3], qty: 1 }])])));
+await expectErr("order on inactive table 13", () => as(cust, () => q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t13, cart])));
+await expectErr("direct insert into orders", () => as(cust, () => q(`insert into orders (code,restaurant_id,customer_id,type,total) values ('X',$1,$2,'bawa_pulang',1)`, [rid, cust])));
+await expectErr("customer edits total", () => as(cust, () => q(`update orders set total=1 where id=$1`, [order.id])));
+ok("other customer cannot see order", (await as(cust2, () => q(`select * from orders`))).rows.length === 0);
+ok("owner sees order items", (await as(owner, () => q(`select count(*)::int n from order_items`))).rows[0].n === 3);
+ok("owner can read customer profile", (await as(owner, () => q(`select * from profiles where id=$1`, [cust]))).rows.length === 1);
+
+await expectErr("customer marks own order selesai", () => as(cust, () => q(`update orders set status='selesai' where id=$1`, [order.id])));
+await expectErr("owner jumps baru to selesai", () => as(owner, () => q(`update orders set status='selesai' where id=$1`, [order.id])));
+await as(owner, () => q(`update orders set status='diproses' where id=$1`, [order.id]));
+await expectErr("customer cancels after diproses", () => as(cust, () => q(`update orders set status='dibatalkan' where id=$1`, [order.id])));
+await as(owner, () => q(`update orders set status='siap' where id=$1`, [order.id]));
+await as(owner, () => q(`update orders set status='selesai' where id=$1`, [order.id]));
+const done = (await q(`select accepted_at, ready_at, completed_at from orders where id=$1`, [order.id])).rows[0];
+ok("timestamps set", !!(done.accepted_at && done.ready_at && done.completed_at));
+
+const o2 = await as(cust, async () => (await q(`select * from create_order($1,'bawa_pulang',null,$2::jsonb)`, [rid, cart])).rows[0]);
+ok(`second code A-0413 (got ${o2.code})`, o2.code === "A-0413");
+await as(cust, () => q(`update orders set status='dibatalkan' where id=$1`, [o2.id]));
+ok("cancelled_by customer", (await q(`select cancelled_by from orders where id=$1`, [o2.id])).rows[0].cancelled_by === "customer");
+
+await q(`insert into payments (order_id, method, status, amount) values ($1,'qris','lunas',156000)`, [order.id]);
+await expectErr("customer inserts payment", () => as(cust, () => q(`insert into payments (order_id, method, status, amount) values ($1,'qris','lunas',1)`, [order.id])));
+
+const notes = (await q(`select title from notifications where user_id=$1 order by created_at`, [owner])).rows.map((r) => r.title);
+ok(`owner notifications: ${notes.join(" | ")}`, notes.includes("Pesanan baru") && notes.includes("Pembayaran masuk") && notes.includes("Pesanan dibatalkan pelanggan"));
+const cn = (await as(cust, () => q(`select title from notifications`))).rows.map((r) => r.title);
+ok(`customer notifications: ${cn.join(" | ")}`, cn.includes("Pesanan selesai"));
+ok("customer cannot read owner notifications", !cn.includes("Pesanan baru"));
+
+const res = await as(cust, async () => (await q(`insert into reservations (restaurant_id, customer_id, date, time, party_size) values ($1,$2,'2026-12-01','19:00',4) returning code`, [rid, cust])).rows[0]);
+ok(`reservation code R-0001 (got ${res.code})`, res.code === "R-0001");
+await expectErr("customer confirms own reservation", async () => {
+  const r = await as(cust, () => q(`update reservations set status='dikonfirmasi' returning id`));
+  if (!r.rows.length) throw new Error("0 rows");
+});
+await as(owner, () => q(`update reservations set status='dikonfirmasi', table_id=$1`, [t12]));
+ok("owner confirmed reservation", (await q(`select status from reservations`)).rows[0].status === "dikonfirmasi");
