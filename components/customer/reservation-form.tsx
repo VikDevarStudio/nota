@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { createReservation } from "@/app/reservasi/actions";
@@ -64,9 +65,14 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
   );
 
   const [full, setFull] = useState<string[]>([]);
+  const [mine, setMine] = useState<{ id: string; code: string } | null>(null);
   useEffect(() => {
     let live = true;
-    createClient()
+    const db = createClient();
+    // RLS: a customer only sees their own reservations. One active per day per restaurant (DB enforces).
+    db.from("reservations").select("id, code").eq("restaurant_id", restaurantId).eq("date", date).in("status", ["menunggu", "dikonfirmasi"]).limit(1).maybeSingle()
+      .then(({ data }) => live && setMine(data));
+    db
       .rpc("reservation_full_slots", { p_restaurant_id: restaurantId, p_date: date, p_party_size: party })
       .then(({ data }) => {
         if (!live) return;
@@ -90,7 +96,7 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
   }
 
   function submit() {
-    if (!time || pending) return;
+    if (!time || mine || pending) return;
     setError(null);
     start(async () => {
       const res = await createReservation({ restaurantId, date, time, partySize: party, note: note.trim() || undefined });
@@ -127,7 +133,15 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
 
       <section aria-label="Jam" className="flex flex-col gap-2">
         <h2 className="font-display text-sub font-semibold">Jam</h2>
-        {slots.length === 0 ? (
+        {mine ? (
+          <p className="text-body text-ink-2">
+            Kamu sudah punya reservasi{" "}
+            <Link href={`/reservasi/${mine.id}`} className="num font-semibold text-cobalt underline">
+              {mine.code}
+            </Link>{" "}
+            di tanggal ini. Pilih tanggal lain.
+          </p>
+        ) : slots.length === 0 ? (
           <p className="text-body text-ink-2">
             {day.hours ? "Tidak ada jam tersisa hari ini, pilih tanggal lain." : "Restoran tutup di hari ini, pilih tanggal lain."}
           </p>
@@ -164,7 +178,7 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
           {error}
         </p>
       )}
-      <Button fullWidth disabled={!time || pending} onClick={submit}>
+      <Button fullWidth disabled={!time || !!mine || pending} onClick={submit}>
         {pending ? "Memproses..." : "Lanjut ke deposit"}
       </Button>
     </>
