@@ -13,8 +13,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  default: "h-12",
-  compact: "h-11",
+  default: "h-12 min-h-12", // min-h: never squashed in scrolling columns, still shares width in rows
+  compact: "h-11 min-h-11",
 };
 
 type Props = {
@@ -40,7 +40,7 @@ export function Button({
   ...rest
 }: Props) {
   const cls = cx(
-    "press inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 font-sans text-body font-semibold leading-none tracking-[0.01em]",
+    "press inline-flex items-center justify-center gap-2 rounded-full px-6 font-sans text-body font-semibold leading-none tracking-[0.01em]",
     sizes[size],
     fullWidth && "w-full",
     disabled ? "cursor-not-allowed bg-sheet text-line-ui" : variants[variant],
