@@ -1,3 +1,4 @@
+import { ExportDataButton } from "@/components/nota/export-data";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Text, View } from "react-native";
@@ -52,6 +53,7 @@ export default function Pengaturan() {
           </View>
         ))}
       </List>
+      <ExportDataButton />
       <Button title="Keluar" variant="destructive" onPress={() => supabase.auth.signOut()} />
     </OwnerPage>
   );

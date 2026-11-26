@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidateTag, updateTag } from "next/cache";
+import { sniffImage } from "@/lib/image-type";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { CATALOG_TAG } from "@/lib/data/catalog";
@@ -49,16 +50,17 @@ async function bumpSetup(db: Db, restaurantId: string, current: number, reached:
 }
 
 const MAX_PHOTO = 2 * 1024 * 1024;
-const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 /** Uploads to storage bucket menu-photos under "<restaurant_id>/" (storage RLS checks ownership). */
 async function uploadPhoto(db: Db, restaurantId: string, file: FormDataEntryValue | null): Promise<string | null | Error> {
   if (!(file instanceof File) || file.size === 0) return null;
-  const ext = PHOTO_TYPES[file.type];
-  if (!ext) return new Error("Foto harus JPG, PNG, atau WEBP.");
   if (file.size > MAX_PHOTO) return new Error("Foto maksimal 2 MB.");
+  // Trust the file's bytes, not the browser-declared type or name.
+  const ext = sniffImage(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+  if (!ext) return new Error("Foto harus JPG, PNG, atau WEBP.");
   const path = `${restaurantId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await db.storage.from("menu-photos").upload(path, file, { contentType: file.type, upsert: false });
+  const contentType = ext === "jpg" ? "image/jpeg" : `image/${ext}`;
+  const { error } = await db.storage.from("menu-photos").upload(path, file, { contentType, upsert: false });
   if (error) return new Error("Foto gagal diunggah.");
   return db.storage.from("menu-photos").getPublicUrl(path).data.publicUrl;
 }

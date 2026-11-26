@@ -10,7 +10,13 @@ const APP_NAME = process.env.NEXT_PUBLIC_APP === "owner" ? "Nota Resto" : "Nota"
 
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
-  description: "Pesan dari meja, tanpa antre.",
+  description:
+    process.env.NEXT_PUBLIC_APP === "owner"
+      ? "Kelola pesanan, menu, meja, dan reservasi restoranmu."
+      : "Pesan dari meja, bawa pulang, atau reservasi di restoran favoritmu, lalu bayar tanpa antre di kasir.",
+  // Absolute URLs for the Open Graph image (app/opengraph-image.png) and canonical links.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://nota-smoky.vercel.app"),
+  openGraph: { siteName: APP_NAME, locale: "id_ID", type: "website" },
   applicationName: APP_NAME,
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
 };

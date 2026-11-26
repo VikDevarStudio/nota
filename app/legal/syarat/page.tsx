@@ -29,8 +29,16 @@ export default function SyaratPage() {
       <p>
         Lihat <Link href="/legal/refund">Kebijakan Refund</Link>.
       </p>
-      <h2>Batasan</h2>
-      <p>Layanan disediakan apa adanya sebagai proyek pembelajaran, tanpa jaminan ketersediaan. Kami dapat mengubah syarat ini; perubahan berlaku sejak tanggal pembaruan di atas.</p>
+      <h2>Batasan tanggung jawab</h2>
+      <ul>
+        <li>Layanan disediakan apa adanya sebagai proyek pembelajaran, tanpa jaminan ketersediaan atau bebas gangguan.</li>
+        <li>
+          Sejauh diizinkan hukum, tanggung jawab pengelola Nota atas kerugian apa pun terbatas pada jumlah yang kamu bayarkan melalui Nota untuk transaksi
+          terkait. Selama mode uji, jumlah itu Rp 0.
+        </li>
+        <li>Kualitas makanan, ketersediaan menu, dan pelayanan adalah tanggung jawab restoran masing-masing.</li>
+      </ul>
+      <p>Kami dapat mengubah syarat ini; perubahan berlaku sejak tanggal pembaruan di atas.</p>
     </LegalPage>
   );
 }

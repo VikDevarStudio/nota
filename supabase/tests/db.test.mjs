@@ -189,3 +189,5 @@ await q(`update profiles set username='gone_user' where id=$1`, [gone]);
 const goneOrder = await as(gone, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0]);
 await q(`delete from auth.users where id=$1`, [gone]);
 ok("deleting an account keeps the order, anonymised", (await q(`select customer_id from orders where id=$1`, [goneOrder.id])).rows[0]?.customer_id === null);
+await as(cust, () => q(`update profiles set terms_accepted_at = now() where id=$1`, [cust]));
+ok("terms acceptance is recorded", (await q(`select terms_accepted_at from profiles where id=$1`, [cust])).rows[0].terms_accepted_at !== null);

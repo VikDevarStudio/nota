@@ -118,9 +118,9 @@ export type Database = {
         ];
       };
       profiles: {
-        Row: { created_at: string; full_name: string | null; id: string; phone: string | null; role: UserRole; username: string | null };
+        Row: { created_at: string; full_name: string | null; id: string; phone: string | null; role: UserRole; username: string | null; terms_accepted_at: string | null };
         Insert: { created_at?: string; full_name?: string | null; id: string; phone?: string | null; role?: UserRole };
-        Update: { created_at?: string; full_name?: string | null; id?: string; phone?: string | null; role?: UserRole; username?: string | null };
+        Update: { created_at?: string; full_name?: string | null; id?: string; phone?: string | null; role?: UserRole; username?: string | null; terms_accepted_at?: string | null };
         Relationships: [];
       };
       reservations: {

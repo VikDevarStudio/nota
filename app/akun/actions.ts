@@ -23,15 +23,18 @@ const schema = z.object({
 });
 
 /** Name + username are what a restaurant sees on your order; phone is optional (for the restaurant to reach you). */
-export async function saveProfile(raw: z.input<typeof schema> & { next?: string }): Promise<ProfileResult> {
+export async function saveProfile(raw: z.input<typeof schema> & { next?: string; consent?: boolean }): Promise<ProfileResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Masuk dulu." };
   const p = schema.safeParse(raw);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Data belum lengkap" };
+  // First completion = sign-up: Terms/Privacy + age confirmation are required and timestamped.
+  const firstTime = !user.username;
+  if (firstTime && raw.consent !== true) return { ok: false, error: "Centang persetujuan Syarat, Privasi, dan usia dulu." };
   const db = await createClient();
   const { error } = await db
     .from("profiles")
-    .update({ full_name: p.data.fullName, username: p.data.username, phone: p.data.phone || null })
+    .update({ full_name: p.data.fullName, username: p.data.username, phone: p.data.phone || null, ...(firstTime ? { terms_accepted_at: new Date().toISOString() } : {}) })
     .eq("id", user.id);
   if (error) return { ok: false, error: /duplicate|unique/i.test(error.message) ? "Username sudah dipakai orang lain." : "Gagal menyimpan profil." };
   return { ok: true, to: safeNext(raw.next) ?? undefined };

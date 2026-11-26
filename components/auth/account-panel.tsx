@@ -21,12 +21,20 @@ export function AccountPanel({ user }: { user: CurrentUser }) {
           ["/legal/syarat", "Syarat Layanan"],
           ["/legal/refund", "Kebijakan Refund"],
           ["/legal/cookie", "Kebijakan Cookie"],
+          ["/api/akun/ekspor", "Unduh data saya"],
           ["/legal/hapus-akun", "Hapus akun"],
-        ].map(([href, label]) => (
-          <Link key={href} href={href} className="press flex min-h-12 items-center px-4 text-body">
-            {label}
-          </Link>
-        ))}
+        ].map(([href, label]) =>
+          // The export is a file download (API route), not a page: plain <a>, no client navigation/prefetch.
+          href.startsWith("/api/") ? (
+            <a key={href} href={href} download className="press flex min-h-12 items-center px-4 text-body">
+              {label}
+            </a>
+          ) : (
+            <Link key={href} href={href} className="press flex min-h-12 items-center px-4 text-body">
+              {label}
+            </Link>
+          ),
+        )}
       </Panel>
       <form action="/auth/keluar" method="post">
         <button type="submit" className="press flex h-12 w-full items-center justify-center gap-2 rounded-full bg-err-tint text-body font-semibold text-err-tx">

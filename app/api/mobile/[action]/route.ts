@@ -6,6 +6,7 @@ import { checkPayment, payOrder } from "@/app/bayar/actions";
 import { placeOrder } from "@/app/keranjang/actions";
 import { deleteAccount, saveProfile } from "@/app/akun/actions";
 import { savePaymentSettings } from "@/app/owner/actions";
+import { exportMyData } from "@/lib/data/export";
 import { getMyRestaurant } from "@/lib/data/owner";
 import { bearerToken } from "@/lib/supabase/server";
 
@@ -23,6 +24,7 @@ const ACTIONS: Record<string, (b: any) => Promise<unknown>> = {
   setReservationStatus: (b) => setReservationStatus(b),
   saveProfile: (b) => saveProfile(b),
   deleteAccount: (b) => deleteAccount(b),
+  exportData: async () => ({ ok: true, data: await exportMyData() }),
   // Owner bank/e-wallet numbers aren't readable through RLS grants; read/write them server-side.
   getPaymentSettings: async () => ({ ok: true, payment: (await getMyRestaurant())?.payment ?? null }),
   savePaymentSettings: (b) => savePaymentSettings(b),

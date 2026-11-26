@@ -12,7 +12,7 @@ async function Content({ searchParams }: Pick<PageProps<"/lengkapi-profil">, "se
   if (!user) redirect("/masuk");
   const { next } = await searchParams;
   const to = safeNext(typeof next === "string" ? next : null) ?? (APP === "owner" || user.role === "owner" ? "/owner/ringkasan" : "/jelajah");
-  return <ProfileForm initial={user} next={to} submitLabel="Lanjut" />;
+  return <ProfileForm initial={user} next={to} submitLabel="Lanjut" consent={!user.username} />;
 }
 
 export default function LengkapiProfilPage({ searchParams }: PageProps<"/lengkapi-profil">) {
