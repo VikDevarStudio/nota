@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidateTag, updateTag } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { CATALOG_TAG } from "@/lib/data/catalog";
@@ -15,6 +15,15 @@ const OK: ActionResult = { ok: true };
 const fail = (error: string): ActionResult => ({ ok: false, error });
 
 type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** updateTag only works inside Server Actions; the mobile JSON bridge (route handler) falls back to revalidateTag. */
+function refreshCatalog() {
+  try {
+    updateTag(CATALOG_TAG);
+  } catch {
+    revalidateTag(CATALOG_TAG, "max");
+  }
+}
 
 async function ownerContext() {
   const user = await requireRole("owner");
@@ -111,7 +120,7 @@ export async function saveProfile(_prev: ActionResult, formData: FormData): Prom
   if (photo) await db.from("restaurants").update({ photo_url: photo }).eq("id", id);
 
   if (restaurant) await bumpSetup(db, id, restaurant.setup_step, 1);
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true, id };
 }
 
@@ -120,7 +129,7 @@ export async function setRestaurantOpen(isOpen: boolean): Promise<ActionResult> 
   const { db, restaurant } = await requireRestaurant();
   const { error } = await db.from("restaurants").update({ is_open: isOpen }).eq("id", restaurant.id);
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return OK;
 }
 
@@ -141,7 +150,7 @@ export async function addCategory(_prev: ActionResult, formData: FormData): Prom
   const { count } = await db.from("categories").select("id", { count: "exact", head: true }).eq("restaurant_id", restaurant.id);
   const { data, error } = await db.from("categories").insert({ restaurant_id: restaurant.id, name: name.data, sort: count ?? 0 }).select("id").single();
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true, id: data.id };
 }
 
@@ -151,7 +160,7 @@ export async function renameCategory(id: string, rawName: string): Promise<Actio
   if (!name.success) return fail(name.error.issues[0].message);
   const { error } = await db.from("categories").update({ name: name.data }).eq("id", id);
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return OK;
 }
 
@@ -160,7 +169,7 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   const { db } = await requireRestaurant();
   const { error } = await db.from("categories").delete().eq("id", id);
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return OK;
 }
 
@@ -208,7 +217,7 @@ export async function saveMenuItem(_prev: ActionResult, formData: FormData): Pro
   if (photo) await db.from("menu_items").update({ photo_url: photo }).eq("id", itemId);
 
   await bumpSetup(db, restaurant.id, restaurant.setup_step, 2);
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true, id: itemId };
 }
 
@@ -216,7 +225,7 @@ export async function setMenuItemAvailable(id: string, available: boolean): Prom
   const { db } = await requireRestaurant();
   const { error } = await db.from("menu_items").update({ is_available: available }).eq("id", id);
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return OK;
 }
 
@@ -224,7 +233,7 @@ export async function deleteMenuItem(id: string): Promise<ActionResult> {
   const { db } = await requireRestaurant();
   const { error } = await db.from("menu_items").delete().eq("id", id);
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return OK;
 }
 
@@ -246,7 +255,7 @@ export async function addTable(_prev: ActionResult, formData: FormData): Promise
   const { data, error } = await db.from("tables").insert({ ...parsed.data, restaurant_id: restaurant.id }).select("id").single();
   if (error) return fail(/duplicate|unique/i.test(error.message) ? `Meja ${parsed.data.number} sudah ada.` : dbError(error.message));
   await bumpSetup(db, restaurant.id, restaurant.setup_step, 3);
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return { ok: true, id: data.id };
 }
 
@@ -261,7 +270,7 @@ export async function updateTable(
   if (!parsed.success) return fail("Data meja tidak valid");
   const { error } = await db.from("tables").update(parsed.data).eq("id", id);
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return OK;
 }
 
@@ -269,7 +278,7 @@ export async function deleteTable(id: string): Promise<ActionResult> {
   const { db } = await requireRestaurant();
   const { error } = await db.from("tables").delete().eq("id", id);
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return OK;
 }
 
@@ -295,6 +304,6 @@ export async function savePaymentSettings(raw: z.input<typeof paymentSchema>): P
   // Row is created with the restaurant; plain update avoids upsert needing SELECT on the bank columns.
   const { error } = await db.from("payment_settings").update(s).eq("restaurant_id", restaurant.id);
   if (error) return fail(dbError(error.message));
-  updateTag(CATALOG_TAG);
+  refreshCatalog();
   return OK;
 }

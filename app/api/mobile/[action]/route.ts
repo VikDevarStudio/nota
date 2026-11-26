@@ -5,6 +5,8 @@ import { setReservationStatus } from "@/app/owner/reservasi/actions";
 import { checkPayment, payOrder } from "@/app/bayar/actions";
 import { placeOrder } from "@/app/keranjang/actions";
 import { deleteAccount, saveProfile } from "@/app/akun/actions";
+import { savePaymentSettings } from "@/app/owner/actions";
+import { getMyRestaurant } from "@/lib/data/owner";
 import { bearerToken } from "@/lib/supabase/server";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- each action validates its own input with zod */
@@ -21,6 +23,9 @@ const ACTIONS: Record<string, (b: any) => Promise<unknown>> = {
   setReservationStatus: (b) => setReservationStatus(b),
   saveProfile: (b) => saveProfile(b),
   deleteAccount: (b) => deleteAccount(b),
+  // Owner bank/e-wallet numbers aren't readable through RLS grants; read/write them server-side.
+  getPaymentSettings: async () => ({ ok: true, payment: (await getMyRestaurant())?.payment ?? null }),
+  savePaymentSettings: (b) => savePaymentSettings(b),
 };
 
 /**
