@@ -105,6 +105,7 @@ await expectErr("reservation outside opening hours", () => as(cust, () => q(`sel
 await expectErr("party bigger than any table", () => as(cust, () => q(`select * from create_reservation($1,$2::date,'19:00',9)`, [rid, resDate])));
 const res = await as(cust, async () => (await q(`select * from create_reservation($1,$2::date,'19:00',4)`, [rid, resDate])).rows[0]);
 ok(`reservation code R-0001 (got ${res.code})`, res.code === "R-0001");
+await expectErr("second active reservation same day", () => as(cust, () => q(`select * from create_reservation($1,$2::date,'19:00',2)`, [rid, resDate])));
 await expectErr("slot full (only table 12 is active + fits)", () => as(cust2, () => q(`select * from create_reservation($1,$2::date,'19:00',4)`, [rid, resDate])));
 await expectErr("customer confirms own reservation", async () => {
   const r = await as(cust, () => q(`update reservations set status='dikonfirmasi' returning id`));
