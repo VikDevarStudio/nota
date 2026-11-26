@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { createReservation } from "@/app/reservasi/actions";
+import { cancelMyReservation, createReservation } from "@/app/reservasi/actions";
 import { Loading } from "@/components/customer/loading";
 import { useHydrated } from "@/components/customer/use-hydrated";
 import { Button, Chip, Field, PickerSheet, Stepper } from "@/components/ui";
@@ -65,12 +65,12 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
   );
 
   const [full, setFull] = useState<string[]>([]);
-  const [mine, setMine] = useState<{ id: string; code: string } | null>(null);
+  const [mine, setMine] = useState<{ id: string; code: string; time: string; payments: { status: string }[] } | null>(null);
   useEffect(() => {
     let live = true;
     const db = createClient();
     // RLS: a customer only sees their own reservations. One active per day per restaurant (DB enforces).
-    db.from("reservations").select("id, code").eq("restaurant_id", restaurantId).eq("date", date).in("status", ["menunggu", "dikonfirmasi"]).limit(1).maybeSingle()
+    db.from("reservations").select("id, code, time, payments(status)").eq("restaurant_id", restaurantId).eq("date", date).in("status", ["menunggu", "dikonfirmasi"]).limit(1).maybeSingle()
       .then(({ data }) => live && setMine(data));
     db
       .rpc("reservation_full_slots", { p_restaurant_id: restaurantId, p_date: date, p_party_size: party })
@@ -93,6 +93,17 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
       const t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
       if (date !== now.date || t > now.time) slots.push(t);
     }
+  }
+
+  // Common rule: one booking per day per restaurant; changing time = cancel the unpaid one, then rebook.
+  function replace() {
+    if (!mine) return;
+    setError(null);
+    start(async () => {
+      const res = await cancelMyReservation(mine.id);
+      if (res.ok) setMine(null);
+      else setError(res.error ?? "Gagal membatalkan.");
+    });
   }
 
   function submit() {
@@ -134,13 +145,23 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
       <section aria-label="Jam" className="flex flex-col gap-2">
         <h2 className="font-display text-sub font-semibold">Jam</h2>
         {mine ? (
-          <p className="text-body text-ink-2">
-            Kamu sudah punya reservasi{" "}
-            <Link href={`/reservasi/${mine.id}`} className="num font-semibold text-cobalt underline">
-              {mine.code}
-            </Link>{" "}
-            di tanggal ini. Pilih tanggal lain.
-          </p>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-body text-ink-2">
+              Kamu sudah punya reservasi{" "}
+              <Link href={`/reservasi/${mine.id}`} className="num font-semibold text-cobalt underline">
+                {mine.code}
+              </Link>{" "}
+              jam <span className="tabular">{mine.time.slice(0, 5).replace(":", ".")}</span> di tanggal ini.{" "}
+              {mine.payments.some((p) => p.status === "lunas")
+                ? "Depositnya sudah dibayar, hubungi restoran untuk ganti jam."
+                : "Mau ganti jam? Reservasi lama dibatalkan dulu."}
+            </p>
+            {!mine.payments.some((p) => p.status === "lunas") && (
+              <Button variant="secondary" size="compact" disabled={pending} onClick={replace}>
+                Batalkan & pilih jam lain
+              </Button>
+            )}
+          </div>
         ) : slots.length === 0 ? (
           <p className="text-body text-ink-2">
             {day.hours ? "Tidak ada jam tersisa hari ini, pilih tanggal lain." : "Restoran tutup di hari ini, pilih tanggal lain."}
