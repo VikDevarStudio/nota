@@ -55,7 +55,13 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
     let live = true;
     createClient()
       .rpc("reservation_full_slots", { p_restaurant_id: restaurantId, p_date: date, p_party_size: party })
-      .then(({ data }) => live && setFull((data ?? []).map((t) => t.slice(0, 5))));
+      .then(({ data }) => {
+        if (!live) return;
+        const list = (data ?? []).map((t) => t.slice(0, 5));
+        setFull(list);
+        // Back-navigation keeps old form state; drop a picked time that is now full.
+        setTime((t) => (t && list.includes(t) ? null : t));
+      });
     return () => {
       live = false;
     };
