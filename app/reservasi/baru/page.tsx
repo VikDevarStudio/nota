@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Loading } from "@/components/customer/loading";
 import { ReservationForm } from "@/components/customer/reservation-form";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Reservasi" };
 async function Content({ searchParams }: Pick<PageProps<"/reservasi/baru">, "searchParams">) {
   const { r } = await searchParams;
   const restaurant = typeof r === "string" && r ? await getRestaurantBySlug(r) : null;
-  if (!restaurant) notFound();
+  if (!restaurant) redirect("/jelajah"); // no restaurant picked: send them to choose one
   return (
     <>
       <TopBar title="Reservasi" backHref={`/r/${restaurant.slug}`} />
