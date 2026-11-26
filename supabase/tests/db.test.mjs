@@ -150,3 +150,7 @@ await q(`select expire_unpaid_reservations()`);
 const st = async (id) => (await q(`select status from reservations where id=$1`, [id])).rows[0].status;
 ok(`unpaid >15 min expires (${await st(stale)}), fresh stays (${await st(fresh)}), paid stays (${await st(dv)})`,
   (await st(stale)) === "dibatalkan" && (await st(fresh)) === "menunggu" && (await st(dv)) !== "dibatalkan");
+await as(cust2, () => q(`select become_owner()`));
+ok("become_owner promotes only the caller", (await q(`select role from profiles where id=$1`, [cust2])).rows[0].role === "owner" && (await q(`select role from profiles where id=$1`, [cust])).rows[0].role === "customer");
+await db.exec("set role anon");
+await expectErr("anon cannot become owner", () => q(`select public.become_owner()`)).finally(() => db.exec("reset role"));

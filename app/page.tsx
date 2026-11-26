@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { APP } from "@/lib/auth";
 
 // Entrance (Splash in the prototype): cobalt, receipt logo, tagline, two doors.
 export default function Home() {
@@ -21,9 +22,11 @@ export default function Home() {
         <Link href="/jelajah" className="press flex h-12 items-center justify-center rounded-full text-body font-semibold text-white">
           Jelajahi restoran
         </Link>
-        <Link href="/owner/daftar" className="press self-center rounded-full bg-white/15 px-4 py-2 text-caption font-semibold">
-          untuk restoran
-        </Link>
+        {!APP && (
+          <Link href="/owner/daftar" className="press self-center rounded-full bg-white/15 px-4 py-2 text-caption font-semibold">
+            untuk restoran
+          </Link>
+        )}
       </div>
     </main>
   );

@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type Role = "customer" | "owner";
+
+/** Which app this deployment is: "customer", "owner", or unset = both (local dev). */
+export const APP = process.env.NEXT_PUBLIC_APP as "customer" | "owner" | undefined;
 export type CurrentUser = { id: string; email: string | null; role: Role; fullName: string | null };
 
 /** Data Access Layer: the one place that reads the session. Must be called inside <Suspense>. */
@@ -20,11 +23,14 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   };
 }
 
-/** Redirects to /masuk when signed out, and to the other app's home when the role does not match. */
+/**
+ * Redirects to /masuk when signed out. Every account can use the customer app (an owner can order too);
+ * the owner app needs role "owner" (granted on owner-app sign-in, see /auth/confirm).
+ */
 export async function requireRole(role: Role, next = "/"): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect(`/masuk?next=${encodeURIComponent(next)}`);
-  if (user.role !== role) redirect(homeFor(user.role));
+  if (role === "owner" && user.role !== "owner") redirect("/owner/daftar");
   return user;
 }
 

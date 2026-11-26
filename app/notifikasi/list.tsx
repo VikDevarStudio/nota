@@ -37,7 +37,7 @@ export function NotifList({ items }: { items: Item[] }) {
   function readAll() {
     setReadIds(new Set(items.map((n) => n.id)));
     start(async () => {
-      await markAllNotificationsRead();
+      await markAllNotificationsRead("customer");
       router.refresh();
     });
   }

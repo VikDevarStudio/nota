@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Notifikasi" };
 
 async function Notifications() {
   const user = await getCurrentUser();
-  const items = await listMyNotifications();
+  const items = await listMyNotifications("customer");
   return (
     <>
       {user && <RealtimeRefresh channel={`notif-${user.id}`} watch={[{ table: "notifications", filter: `user_id=eq.${user.id}` }]} />}

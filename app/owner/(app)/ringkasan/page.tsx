@@ -20,7 +20,7 @@ async function Summary() {
   const [user, r, unread, active, dash] = await Promise.all([
     getCurrentUser(),
     getMyRestaurant(),
-    unreadCount(),
+    unreadCount("owner"),
     listRestaurantOrders({ status: "aktif" }),
     getDashboard(),
   ]);

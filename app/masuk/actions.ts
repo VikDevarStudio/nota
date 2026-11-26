@@ -39,7 +39,7 @@ export async function sendMagicLink(_prev: MagicLinkState, formData: FormData): 
 
   const { email, fullName, role, next } = parsed.data;
   const target = new URL("/auth/confirm", await siteUrl());
-  const safe = safeNext(next);
+  const safe = safeNext(next) ?? (role === "owner" ? "/owner/ringkasan" : null);
   if (safe) target.searchParams.set("next", safe);
 
   const supabase = await createClient();

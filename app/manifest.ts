@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
+  const owner = process.env.NEXT_PUBLIC_APP === "owner";
   return {
-    name: "Nota",
-    short_name: "Nota",
-    description: "Pesan dari meja, tanpa antre.",
-    start_url: "/",
+    name: owner ? "Nota Resto" : "Nota",
+    short_name: owner ? "Nota Resto" : "Nota",
+    description: owner ? "Kelola pesanan, menu, dan reservasi restoranmu." : "Pesan dari meja, tanpa antre.",
+    start_url: owner ? "/owner/ringkasan" : "/",
     display: "standalone",
     background_color: "#1F3FB8",
     theme_color: "#1F3FB8",

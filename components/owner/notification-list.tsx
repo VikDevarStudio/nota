@@ -70,7 +70,7 @@ export function MarkAllReadButton({ disabled }: { disabled: boolean }) {
       disabled={disabled || pending}
       onClick={() =>
         startTransition(async () => {
-          await markAllNotificationsRead();
+          await markAllNotificationsRead("owner");
           router.refresh();
         })
       }

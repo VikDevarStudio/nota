@@ -4,6 +4,10 @@ import { NextResponse, type NextRequest } from "next/server";
 // Refreshes the Supabase session cookie on every navigation and does the optimistic
 // "must be signed in" redirect. Role checks (owner vs customer) happen on the server
 // in lib/auth.ts, close to the data; RLS is the final guard.
+// Two deployments of this codebase: NEXT_PUBLIC_APP=customer | owner (unset = both, local dev).
+const APP = process.env.NEXT_PUBLIC_APP;
+const OWNER_APP_PATHS = /^\/(owner|masuk|auth|api)(\/|$)/;
+
 const PROTECTED = [/^\/owner(?!\/daftar)(\/|$)/, /^\/pesanan(\/|$)/, /^\/reservasi(\/|$)/, /^\/notifikasi(\/|$)/, /^\/bayar(\/|$)/];
 
 export async function proxy(request: NextRequest) {
@@ -25,6 +29,10 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
+
+  const { pathname: path } = request.nextUrl;
+  const wrongApp = APP === "owner" ? !OWNER_APP_PATHS.test(path) : APP === "customer" && /^\/owner(\/|$)/.test(path);
+  if (wrongApp) return NextResponse.redirect(new URL(APP === "owner" ? "/owner/ringkasan" : "/", request.url));
 
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);

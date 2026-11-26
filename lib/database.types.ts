@@ -170,6 +170,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      become_owner: { Args: Record<PropertyKey, never>; Returns: undefined };
       create_order: {
         Args: { p_items: Json; p_note?: string; p_pickup_at?: string; p_restaurant_id: string; p_table_id: string | null; p_type: OrderType };
         Returns: Database["public"]["Tables"]["orders"]["Row"];

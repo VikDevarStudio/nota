@@ -9,7 +9,7 @@ import { listMyNotifications } from "@/lib/data/notifications";
 export const metadata: Metadata = { title: "Notifikasi" };
 
 async function Content() {
-  const [user, items] = await Promise.all([getCurrentUser(), listMyNotifications()]);
+  const [user, items] = await Promise.all([getCurrentUser(), listMyNotifications("owner")]);
   const anyUnread = items.some((n) => !n.read);
   return (
     <>

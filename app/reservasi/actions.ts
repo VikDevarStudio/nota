@@ -24,7 +24,6 @@ export async function createReservation(raw: z.input<typeof createInput>): Promi
   if (!parsed.success) return { ok: false, error: "Data reservasi belum lengkap." };
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Masuk dulu untuk reservasi.", needLogin: true };
-  if (user.role !== "customer") return { ok: false, error: "Akun restoran tidak bisa reservasi." };
   const { restaurantId, date, time, partySize, note } = parsed.data;
   const db = await createClient();
   const { data, error } = await db.rpc("create_reservation", { p_restaurant_id: restaurantId, p_date: date, p_time: time, p_party_size: partySize, p_note: note || undefined });
