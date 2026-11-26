@@ -1,3 +1,4 @@
+import { photoUri } from "@/lib/api";
 import { randomUUID } from "expo-crypto";
 import { Image } from "expo-image";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
@@ -68,7 +69,7 @@ export function PhotoPicker({ label, emptyLabel, url, picked, onPick }: { label?
       >
         {shown ? (
           <>
-            <Image source={{ uri: shown }} style={{ position: "absolute", inset: 0 }} contentFit="cover" accessibilityIgnoresInvertColors />
+            <Image source={{ uri: photoUri(shown) }} style={{ position: "absolute", inset: 0 }} contentFit="cover" accessibilityIgnoresInvertColors />
             <View style={{ position: "absolute", right: 8, bottom: 8, backgroundColor: C.white, borderRadius: R.pill, paddingHorizontal: 12, paddingVertical: 6 }}>
               <Text style={{ fontFamily: F.sansSemi, fontSize: 13, color: C.ink }}>Ganti foto</Text>
             </View>
@@ -84,7 +85,7 @@ export function PhotoPicker({ label, emptyLabel, url, picked, onPick }: { label?
 
 export function Thumb({ url }: { url: string | null }) {
   return url ? (
-    <Image source={{ uri: url }} style={{ width: 48, height: 48, borderRadius: R.badge }} contentFit="cover" accessibilityIgnoresInvertColors />
+    <Image source={{ uri: photoUri(url) }} style={{ width: 48, height: 48, borderRadius: R.badge }} contentFit="cover" accessibilityIgnoresInvertColors />
   ) : (
     <View style={{ width: 48, height: 48, borderRadius: R.badge, backgroundColor: C.sheet }} />
   );

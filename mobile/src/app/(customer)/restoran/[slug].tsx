@@ -1,3 +1,4 @@
+import { photoUri } from "@/lib/api";
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
@@ -54,7 +55,7 @@ function MenuRow({ item, restaurant, closed }: { item: MenuItem; restaurant: Car
   return (
     <View style={{ flexDirection: "row", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line }}>
       <View style={{ width: 72, height: 72, borderRadius: R.badge, backgroundColor: C.sheet, overflow: "hidden", opacity: ok ? 1 : 0.6 }}>
-        {item.photo_url && <Image source={item.photo_url} style={{ flex: 1 }} contentFit="cover" />}
+        {item.photo_url && <Image source={photoUri(item.photo_url)} style={{ flex: 1 }} contentFit="cover" />}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
@@ -105,7 +106,7 @@ export default function Restoran() {
       <Stack.Screen options={{ title: r.name }} />
       <ScrollView ref={scroll} stickyHeaderIndices={sections.length > 1 ? [2] : undefined} contentContainerStyle={{ paddingBottom: count ? 104 + insets.bottom : 32 + insets.bottom }}>
         <View style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: C.sheet }}>
-          {r.photo_url && <Image source={r.photo_url} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={r.name} />}
+          {r.photo_url && <Image source={photoUri(r.photo_url)} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={r.name} />}
         </View>
         <View style={{ padding: 16, gap: 12 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>

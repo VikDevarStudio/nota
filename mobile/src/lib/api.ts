@@ -25,3 +25,6 @@ export async function api<T = object>(action: string, body: object): Promise<Api
     return { ok: false, error: "Koneksi bermasalah. Cek internet lalu coba lagi." };
   }
 }
+
+/** Seed photos are web-relative ("/photos/x.jpg"); uploads are absolute Supabase URLs. */
+export const photoUri = (u: string | null | undefined) => (u ? (u.startsWith("/") ? `${API_URL}${u}` : u) : undefined);

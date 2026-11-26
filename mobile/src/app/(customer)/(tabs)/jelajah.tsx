@@ -1,3 +1,4 @@
+import { photoUri } from "@/lib/api";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
@@ -30,7 +31,7 @@ export default function Jelajah() {
       {data?.length === 0 && <Text style={[T.body, { color: C.ink2 }]}>Belum ada restoran yang terdaftar.</Text>}
       {data?.map((r) => (
         <Card key={r.id} onPress={() => router.push(`/restoran/${r.slug}`)} style={{ padding: 0, overflow: "hidden", opacity: r.is_open ? 1 : 0.7 }}>
-          {r.photo_url && <Image source={r.photo_url} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: C.sheet }} contentFit="cover" accessibilityLabel={r.name} />}
+          {r.photo_url && <Image source={photoUri(r.photo_url)} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: C.sheet }} contentFit="cover" accessibilityLabel={r.name} />}
           <View style={{ padding: 16, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={T.sub}>{r.name}</Text>
