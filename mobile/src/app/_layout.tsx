@@ -39,7 +39,7 @@ function RootNavigator() {
         <Stack.Screen name="(customer)" />
       </Stack.Protected>
       <Stack.Protected guard={complete && APP === "owner"}>
-        <Stack.Screen name="(owner)" />
+        <Stack.Screen name="owner" />
       </Stack.Protected>
     </Stack>
   );
