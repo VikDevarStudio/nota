@@ -13,8 +13,8 @@ Status legend: **Fixed** (this or the earlier pass) · **OK** (already correct) 
 
 | Area | Tool | Notes |
 |---|---|---|
-| Web | Next.js 16.4 (App Router, cacheComponents), Tailwind 4 | 2 Vercel projects from one repo, an app-variant env var|an app-variant env var |
-| Mobile | Expo SDK 58, Expo Router, React Native 0.88 | EAS Build (APK), EAS Update channels `customer` / `an app-variant env var |
+| Web | Next.js 16.4 (App Router, cacheComponents), Tailwind 4 | 2 Vercel projects from one repo, an app-variant env var |
+| Mobile | Expo SDK 58, Expo Router, React Native 0.88 | EAS Build (APK), EAS Update channels `customer` / `owner` |
 | DB / Auth / Storage | Supabase (Postgres + RLS, Auth, Storage, Realtime, pg_cron) | region ap-southeast-1 |
 | Payments | Midtrans **sandbox only** (Snap redirect + signed webhook) | code refuses production keys |
 | Email | Brevo SMTP via Supabase Auth | OTP codes |
@@ -35,16 +35,16 @@ Status legend: **Fixed** (this or the earlier pass) · **OK** (already correct) 
 | Native-app feel | Fixed | Native Expo app (NativeTabs, native stacks), plus PWA manifest (scope `/`) for web |
 | Big-app conventions | OK | bottom tabs, cart, checkout, order tracking, profile |
 | Primary action reachable | Fixed | sticky cart bar with count + total (web `cart-bar.tsx`, mobile `restoran/[slug].tsx`) |
-| Profile + logout | Fixed | Web tab **Akun** / an app-variant env var **Pengaturan** (`components/auth/account-panel.tsx`); mobile Akun / Pengaturan |
-| Real accounts, username in admin views | Fixed | required username; an app-variant env var sees "Name · @username", never email (`lib/format.ts customerLabel`) |
-| Two separate apps, one account | Fixed | customer + an app-variant env var deployments / APKs; an an app-variant env var-role function on an app-variant env var-app sign-in |
+| Profile + logout | Fixed | Web tab **Akun** / owner **Pengaturan** (`components/auth/account-panel.tsx`); mobile Akun / Pengaturan |
+| Real accounts, username in admin views | Fixed | required username; owner sees "Name · @username", never email (`lib/format.ts customerLabel`) |
+| Two separate apps, one account | Fixed | customer + owner deployments / APKs; an owner-role function on owner-app sign-in |
 
 ## 3. Section 2 — Security
 
 ### 2.1 Secrets, keys, git
 | Item | Status | Evidence |
 |---|---|---|
-| Secrets server-only | OK | service key only in `lib/supabase/admin.ts` (`server-only`); client bundles scanned, no secret-key server key |
+| Secrets server-only | OK | service key only in `lib/supabase/admin.ts` (`server-only`); client bundles scanned, no secret-key/server key |
 | Public key in frontend only | OK | anon/publishable key in web + mobile; RLS enforced |
 | `.env` not committed | OK | `.gitignore` `.env*`; `mobile/.gitignore` `.env`, `.env*.local` |
 | Git history scan | OK | full `git log --all -p` grep for Supabase secret, Midtrans server key, Brevo key, private keys: **no hits** (only test fixture a test fixture). gitleaks not installed — manual pattern scan |
@@ -65,17 +65,17 @@ Status legend: **Fixed** (this or the earlier pass) · **OK** (already correct) 
 | Credential stuffing / breached passwords | Human | password rules enforced (8+, upper/lower, digit, symbol: `lib/password.ts`); enable Leaked Password Protection + CAPTCHA (Turnstile) in Supabase **Attack Protection** |
 | Reset links from fixed domain | OK | codes (no links); redirect base from a site-URL env var, header fallback disabled in production (`lib/site.ts`) |
 | Email verification / pre-hijack | OK | confirm-email on; Supabase links Google + password identities on verified email |
-| User enumeration | Accepted trade-off | sign-up now says "email sudah terdaftar" (an app-variant env var request, like most apps); login/reset responses are uniform |
+| User enumeration | Accepted trade-off | sign-up now says "email sudah terdaftar" (owner request, like most apps); login/reset responses are uniform |
 | CSRF | OK | Next server actions Origin check; logout is POST; mobile bridge Bearer-only |
 | Bot protection | Human | needs a Cloudflare Turnstile site key → Supabase Attack Protection + `captchaToken` in forms |
 
 ### 2.3 Authorization
 | Item | Status | Evidence |
 |---|---|---|
-| Admin routes server-side | OK | an app-variant env var pages need role an app-variant env var server-side; customer app redirects `/an app-variant env var/*` away |
+| Admin routes server-side | OK | owner pages need role owner server-side; customer app redirects `/owner/*` away |
 | No IDOR | OK | RLS on every table; probes returned 0 foreign rows (earlier pass, PGlite) |
-| No self-promotion | Fixed | role no longer read from sign-up metadata ; role column not updatable; restaurant insert column whitelist  |
-| Trimmed responses | Fixed | an app-variant env vars' bank/e-wallet numbers no longer publicly selectable  |
+| No self-promotion | Fixed | role no longer read from sign-up metadata; role column not updatable; restaurant insert column whitelist |
+| Trimmed responses | Fixed | owners' bank/e-wallet numbers no longer publicly selectable |
 
 ### 2.4 Database
 | Item | Status | Evidence |
@@ -101,14 +101,14 @@ Status legend: **Fixed** (this or the earlier pass) · **OK** (already correct) 
 | Verified webhooks | OK | SHA-512 signature (timing-safe) + status re-read from Midtrans |
 | Discount reuse | OK | deposit credit once per reservation (unique index, atomic) |
 | Idempotency / double tap | Fixed | one open bill per order and per reservation (unique indexes); UI busy guards |
-| Order spam | Fixed (prior pass) | max 10 orders / 10 min per account  |
-| Cancel-then-pay race | Fixed | customer can't cancel while a bill is open; app closes bills first  |
+| Order spam | Fixed (prior pass) | max 10 orders / 10 min per account |
+| Cancel-then-pay race | Fixed | customer can't cancel while a bill is open; app closes bills first |
 | Unpaid reservation holds | Fixed | auto-cancel after 15 min (pg_cron) |
 
 ### 2.7 Uploads
 | Item | Status | Evidence |
 |---|---|---|
-| Real file type | Fixed (this pass) | magic-byte sniffing `lib/image-type.ts` wired into `uploadPhoto` (`app/an app-variant env var/actions.ts`); bucket MIME allow-list + 2 MB |
+| Real file type | Fixed (this pass) | magic-byte sniffing `lib/image-type.ts` wired into `uploadPhoto` (`app/owner/actions.ts`); bucket MIME allow-list + 2 MB |
 | Bucket privacy | OK | menu photos intentionally public-read; writes only into own restaurant folder |
 | Promised deletion | OK | no promise of photo deletion; account deletion removes profile data |
 | Path traversal | OK | object key = `<restaurant uuid>/<random uuid>.<ext>` |
@@ -130,14 +130,14 @@ Vercel function logs + Supabase logs; errors logged without tokens/passwords (on
 ### 2.13 Attack scenarios
 | # | Scenario | Result / how verified |
 |---|---|---|
-| 1 | `/admin` | No admin area; an app-variant env var routes need role + own restaurant (RLS) |
+| 1 | `/admin` | No admin area; owner routes need role + own restaurant (RLS) |
 | 2 | Change ID | RLS → 0 rows (PGlite tests "other customer cannot see order") |
 | 3 | API key in browser | only public anon key; bundles scanned |
 | 4 | Edit price | server recomputes in the order-creation function (test) |
 | 5 | Order −1 | rejected 1–99 (test "Jumlah tidak valid") |
 | 6 | Fake payment | webhook signature + Midtrans re-read; clients can't write payments |
 | 7 | Discount ×100 | deposit credit once (test "deposit used only once") |
-| 8 | Admin at signup | metadata role ignored (test "sign-up metadata cannot grant an app-variant env var") |
+| 8 | Admin at signup | metadata role ignored (test "sign-up metadata cannot grant owner") |
 | 9 | Guess OTP | Supabase OTP 6–8 digits, expiry, verify rate limit |
 | 10 | Prompt injection | N/A, no AI |
 | 11 | Script in username | username regex `[a-z0-9_.]`; React escapes |
@@ -148,7 +148,7 @@ Vercel function logs + Supabase logs; errors logged without tokens/passwords (on
 | 16 | `.git` download | 404 live |
 | 17 | Read bucket | public by design (menu photos only); no listing of private data |
 | 18 | Leaked passwords | Human: enable Leaked Password Protection |
-| 19 | Wipe DB | anon read-only catalog; deletes need an app-variant env varship |
+| 19 | Wipe DB | anon read-only catalog; deletes need ownership |
 | 20 | CDN malware | no external scripts |
 | 21 | SMS bill | N/A (no SMS) |
 | 22 | Forge JWT | signing key only in Supabase; signature verified |
@@ -160,7 +160,7 @@ Vercel function logs + Supabase logs; errors logged without tokens/passwords (on
 | 28 | Source maps | 403 live |
 | 29 | Invisible frame | `frame-ancestors 'none'`, XFO DENY live |
 | 30 | Phishing redirect | `safeNext` rejects `//`, `/\t/`, backslash (unit test) |
-| 31 | Which emails exist | login/reset uniform; sign-up reveals by design (an app-variant env var decision) |
+| 31 | Which emails exist | login/reset uniform; sign-up reveals by design (owner decision) |
 
 ## 4. Section 3 — Edge cases
 | Case | Status | Note |
@@ -172,7 +172,7 @@ Vercel function logs + Supabase logs; errors logged without tokens/passwords (on
 | Password reset | Fixed | code → new password with rules + confirm |
 | Time zones | OK | all logic pinned to Asia/Jakarta, DB `timestamptz` |
 | Signal lost after paying | OK | webhook marks paid; status re-synced on return |
-| Account deletion | Fixed | `/legal/hapus-akun`, in-app; orders anonymised  |
+| Account deletion | Fixed | `/legal/hapus-akun`, in-app; orders anonymised |
 | Apple Hide-My-Email | N/A | no Apple sign-in |
 | Traffic spike | Human/known limits | Supabase free: 200 realtime connections (polling fallback added), auth email quota; Vercel hobby limits |
 
@@ -185,7 +185,7 @@ Vercel function logs + Supabase logs; errors logged without tokens/passwords (on
 | Refund / Cookie policy | Fixed | `/legal/refund`, `/legal/cookie` |
 | DPA | N/A | not B2B-contracted (student project) |
 | Business details | Fixed | honest student-project notice + contact (a contact-email env var) |
-| Unticked consent checkbox | Fixed | profile completion (web prior pass; **mobile this pass**), timestamp a consent timestamp column  |
+| Unticked consent checkbox | Fixed | profile completion (web prior pass; **mobile this pass**), timestamp a consent timestamp column |
 | Cookie banner | N/A | only strictly necessary storage (session, cart); documented in cookie policy |
 | No trackers before consent | OK | no trackers |
 | Data minimization | OK | name, username, optional phone, email |
@@ -197,7 +197,7 @@ Vercel function logs + Supabase logs; errors logged without tokens/passwords (on
 | Images / fonts licensed, self-hosted fonts | OK | seed photos are project assets (confirm source); fonts OFL, self-hosted by `next/font` and bundled in the app |
 | Session replay | N/A | none |
 | Unsubscribe in marketing email | N/A | transactional email only |
-| DMCA agent | N/A | uploads limited to restaurant an app-variant env vars' own menu photos |
+| DMCA agent | N/A | uploads limited to restaurant owners' own menu photos |
 
 ## 6. Section 5 — Accessibility
 Alt text: all `<img>/<Image>` have alt (grep). Contrast (computed): ink-3/paper 5.20, ink-2/paper 7.43, cobalt/white 8.53, err 5.84, ok 5.79, warn 6.65, ink-3/sheet 4.76 → all ≥ AA. Global `:focus-visible` ring; 44–48 px targets; mobile `accessibilityRole/Label`. Automated axe/Lighthouse: **not run this pass** (Human: run Lighthouse on `/jelajah`, `/masuk`).
@@ -209,7 +209,7 @@ None found: no gradient text, glassmorphism, backdrop-blur, fading hover buttons
 | Item | Status |
 |---|---|
 | Custom 404 | OK `app/not-found.tsx` |
-| robots.txt + sitemap | Fixed (prior pass) `app/robots.ts`, `app/sitemap.ts` (an app-variant env var app disallows all) |
+| robots.txt + sitemap | Fixed (prior pass) `app/robots.ts`, `app/sitemap.ts` (owner app disallows all) |
 | Titles / meta descriptions | Fixed per app (`app/layout.tsx`) |
 | Open Graph image | Fixed `app/opengraph-image.png` + `metadataBase` |
 | CTA, internal links, privacy in footer | OK (login/legal links) |
@@ -225,8 +225,8 @@ None found: no gradient text, glassmorphism, backdrop-blur, fading hover buttons
 1. Enable CAPTCHA (Turnstile) + Leaked Password Protection in Supabase.
 2. Encrypt the mobile session storage (SecureStore-backed adapter).
 3. Revoke other sessions on password change (`signOut({ scope: "others" })` after `updateUser`).
-4. Restaurant vetting: anyone can become an an app-variant env var and appear in the catalog (fine for a student demo; add admin approval for real use).
-5. Reservation double-booking race (two bookings in the same second): an app-variant env var can still confirm only one.
+4. Restaurant vetting: anyone can become an owner and appear in the catalog (fine for a student demo; add admin approval for real use).
+5. Reservation double-booking race (two bookings in the same second): owner can still confirm only one.
 6. Run Lighthouse/axe; real-device testing of both APKs.
 
 ## 11. Human-only checklist
