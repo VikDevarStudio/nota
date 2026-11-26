@@ -10,7 +10,7 @@ import { ReservationMark } from "@/components/customer/reservation-status";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { Stamp, TableBadge, TearLine, TicketCard, TopBar } from "@/components/ui";
 import { getRestaurantBySlug } from "@/lib/data/catalog";
-import { depositPaid, getReservation } from "@/lib/data/reservations";
+import { depositDeadline, depositPaid, getReservation } from "@/lib/data/reservations";
 import { formatJam, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Reservasi" };
@@ -68,7 +68,14 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/reservasi/[id]"
               </p>
             </div>
           ) : (
-            active && <Stamp tone="error" className="self-start">Belum bayar</Stamp>
+            active && (
+              <div className="flex flex-col items-start gap-1.5">
+                <Stamp tone="error">Belum bayar</Stamp>
+                <p className="text-small text-ink-2 tabular">
+                  Bayar sebelum <span className="font-semibold text-ink">{formatJam(depositDeadline(r.created_at))}</span>, lewat dari itu reservasi batal otomatis.
+                </p>
+              </div>
+            )
           )}
         </div>
       </TicketCard>

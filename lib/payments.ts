@@ -9,6 +9,7 @@ import {
   type PaymentMethod,
 } from "@/lib/midtrans";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { depositDeadline } from "@/lib/data/reservations";
 
 /**
  * FR-13 payment engine. Runs with the service role because clients may not write payments (RLS).
@@ -174,10 +175,11 @@ export async function startDepositPayment(params: {
   siteUrl: string;
 }): Promise<Payment> {
   const db = createAdminClient();
-  const { data: v } = await db.from("reservations").select("id, code, customer_id, restaurant_id, status, deposit").eq("id", params.reservationId).maybeSingle();
+  const { data: v } = await db.from("reservations").select("id, code, customer_id, restaurant_id, status, deposit, created_at").eq("id", params.reservationId).maybeSingle();
   if (!v || v.customer_id !== params.customerId) throw new PaymentError("Reservasi tidak ditemukan.");
   if (!["menunggu", "dikonfirmasi"].includes(v.status)) throw new PaymentError("Reservasi ini sudah ditutup.");
   if (v.deposit <= 0) throw new PaymentError("Reservasi ini tidak butuh deposit.");
+  if (Date.now() > Date.parse(depositDeadline(v.created_at))) throw new PaymentError("Batas waktu bayar deposit sudah lewat, buat reservasi baru.");
 
   const { data: settings } = await db.from("payment_settings").select("*").eq("restaurant_id", v.restaurant_id).maybeSingle();
   if (!settings?.online_enabled || !settings[params.method]) throw new PaymentError("Metode ini tidak tersedia di restoran ini.");

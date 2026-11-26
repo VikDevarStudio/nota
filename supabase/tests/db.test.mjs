@@ -143,3 +143,10 @@ const credited = await as(cust, async () => (await q(`select * from create_order
 ok(`deposit deducted: total ${credited.total} discount ${credited.discount}`, credited.total === 106000 && credited.discount === 50000);
 const again = await as(cust, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0]);
 ok(`deposit used only once (2nd discount ${again.discount})`, again.discount === 0 && again.total === 156000);
+const stale = (await q(`insert into reservations (restaurant_id, customer_id, date, time, party_size, code, created_at) values ($1,$2,$3,'12:00',2,'',now() - interval '20 minutes') returning id`, [rid, cust2, resDate])).rows[0].id;
+const fresh = (await q(`insert into reservations (restaurant_id, customer_id, date, time, party_size, code) values ($1,$2,$3,'13:00',2,'') returning id`, [rid, cust2, resDate])).rows[0].id;
+await q(`update reservations set created_at = now() - interval '20 minutes' where id = $1`, [dv]);
+await q(`select expire_unpaid_reservations()`);
+const st = async (id) => (await q(`select status from reservations where id=$1`, [id])).rows[0].status;
+ok(`unpaid >15 min expires (${await st(stale)}), fresh stays (${await st(fresh)}), paid stays (${await st(dv)})`,
+  (await st(stale)) === "dibatalkan" && (await st(fresh)) === "menunggu" && (await st(dv)) !== "dibatalkan");

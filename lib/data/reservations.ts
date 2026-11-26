@@ -14,6 +14,12 @@ export type ReservationDetail = Tables<"reservations"> & {
 const SELECT =
   "*, restaurant:restaurants(name, slug), table:tables(number), payments(id, method, status, amount, paid_at, expires_at, redirect_url, created_at)";
 
+/** Unpaid reservations auto-cancel after this (DB cron `expire_unpaid_reservations`). */
+export const HOLD_MINUTES = 15;
+export const depositDeadline = (createdAt: string) => new Date(Date.parse(createdAt) + HOLD_MINUTES * 60_000).toISOString();
+/** Cancelled without a paid deposit = expired/abandoned; keep them out of the lists. */
+const visible = (r: ReservationDetail) => r.status !== "dibatalkan" || depositPaid(r);
+
 export const depositPaid = (r: Pick<ReservationDetail, "payments">) => r.payments.some((p) => p.status === "lunas");
 
 /** One reservation (customer: own; owner: own restaurant's) — RLS enforces it. */
@@ -31,7 +37,7 @@ export async function listMyReservations(): Promise<ReservationDetail[]> {
   const db = await createClient();
   const { data, error } = await db.from("reservations").select(SELECT).eq("customer_id", user.id).order("date", { ascending: false }).order("time", { ascending: false }).limit(50);
   if (error) throw new Error(error.message);
-  return (data ?? []) as ReservationDetail[];
+  return ((data ?? []) as ReservationDetail[]).filter(visible);
 }
 
 /** Owner: reservations of their restaurant from `fromDate` (YYYY-MM-DD, Jakarta) onward, soonest first. */
@@ -49,5 +55,5 @@ export async function listRestaurantReservations(fromDate: string): Promise<Rese
     .order("time")
     .limit(100);
   if (error) throw new Error(error.message);
-  return (data ?? []) as ReservationDetail[];
+  return ((data ?? []) as ReservationDetail[]).filter(visible);
 }
