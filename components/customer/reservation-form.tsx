@@ -36,9 +36,13 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(`${now.date}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + i);
-    return { date: d.toISOString().slice(0, 10), label: DAY[d.getUTCDay()], num: d.getUTCDate(), hours: hours[KEYS[d.getUTCDay()]] };
+    const date = d.toISOString().slice(0, 10);
+    const h = hours[KEYS[d.getUTCDay()]];
+    // Closed = no hours that day, or today with the last slot already past.
+    const closed = !h || (i === 0 && toMin(now.time) >= toMin(h.close) - 30);
+    return { date, label: DAY[d.getUTCDay()], num: d.getUTCDate(), hours: h, closed };
   });
-  const [date, setDate] = useState(days[0].date);
+  const [date, setDate] = useState((days.find((d) => !d.closed) ?? days[0]).date);
   const [time, setTime] = useState<string | null>(null);
   const [party, setParty] = useState(2);
   const [note, setNote] = useState("");
@@ -73,14 +77,20 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
             <Chip
               key={d.date}
               selected={d.date === date}
+              disabled={d.closed}
+              aria-label={d.closed ? `${d.label} ${d.num}, tutup` : undefined}
               onClick={() => {
                 setDate(d.date);
                 setTime(null);
               }}
-              className="h-16 w-16 flex-col gap-1 px-0"
+              className={`h-16 w-16 flex-col gap-1 px-0 ${d.closed ? "bg-line! text-ink-3! shadow-none!" : ""}`}
             >
               <span className="text-caption tabular">{d.label}</span>
-              <span className="font-display text-section font-semibold leading-none">{d.num}</span>
+              {d.closed ? (
+                <span className="text-caption font-semibold">Tutup</span>
+              ) : (
+                <span className="font-display text-section font-semibold leading-none">{d.num}</span>
+              )}
             </Chip>
           ))}
         </div>
