@@ -7,6 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: owner ? "Nota Resto" : "Nota",
     description: owner ? "Kelola pesanan, menu, dan reservasi restoranmu." : "Pesan dari meja, tanpa antre.",
     start_url: owner ? "/owner/ringkasan" : "/",
+    scope: "/", // default scope would be /owner/, so /masuk opened in a browser bar
     display: "standalone",
     background_color: "#1F3FB8",
     theme_color: "#1F3FB8",

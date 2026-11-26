@@ -6,11 +6,13 @@ const familjen = Familjen_Grotesk({ variable: "--font-familjen", subsets: ["lati
 const onest = Onest({ variable: "--font-onest", subsets: ["latin"] });
 const splineMono = Spline_Sans_Mono({ variable: "--font-spline-mono", subsets: ["latin"] });
 
+const APP_NAME = process.env.NEXT_PUBLIC_APP === "owner" ? "Nota Resto" : "Nota";
+
 export const metadata: Metadata = {
-  title: { default: "Nota", template: "%s · Nota" },
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: "Pesan dari meja, tanpa antre.",
-  applicationName: "Nota",
-  appleWebApp: { capable: true, title: "Nota", statusBarStyle: "default" },
+  applicationName: APP_NAME,
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
