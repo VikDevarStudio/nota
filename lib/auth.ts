@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { bearerToken, createClient } from "@/lib/supabase/server";
 
 export type Role = "customer" | "owner";
 
@@ -11,7 +11,8 @@ export type CurrentUser = { id: string; email: string | null; role: Role; fullNa
 /** Data Access Layer: the one place that reads the session. Must be called inside <Suspense>. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
+  // Verifies the JWT signature; a malformed bearer token throws, which simply means "not signed in".
+  const { data: claims } = await supabase.auth.getClaims((await bearerToken()) ?? undefined).catch(() => ({ data: null }));
   const sub = claims?.claims?.sub;
   if (!sub) return null;
   const { data: profile } = await supabase.from("profiles").select("role, full_name, username, phone").eq("id", sub).single();
