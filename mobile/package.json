@@ -46,7 +46,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "start:customer": "node -e \"process.env.APP_VARIANT='customer';require('child_process').spawn('npx expo start --clear',{stdio:'inherit',shell:true}).on('exit',c=>process.exit(c))\"",
+    "start:owner": "node -e \"process.env.APP_VARIANT='owner';require('child_process').spawn('npx expo start --clear',{stdio:'inherit',shell:true}).on('exit',c=>process.exit(c))\""
   },
   "private": true
 }
