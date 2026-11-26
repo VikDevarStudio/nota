@@ -1,0 +1,126 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { createReservation } from "@/app/reservasi/actions";
+import { Loading } from "@/components/customer/loading";
+import { useHydrated } from "@/components/customer/use-hydrated";
+import { Button, Chip, Field, Stepper } from "@/components/ui";
+import { formatRupiah } from "@/lib/format";
+import type { OpeningHours } from "@/lib/hours";
+
+const KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+const DAY = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const DEPOSIT = 50000;
+
+/** Jakarta "now" as { date: YYYY-MM-DD, time: HH:MM }. */
+function jakartaNow() {
+  const now = new Date();
+  return {
+    date: now.toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }),
+    time: now.toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }),
+  };
+}
+
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** "Today" needs the clock, so render only after hydration. */
+export function ReservationForm(props: { restaurantId: string; hours: OpeningHours }) {
+  return useHydrated() ? <Form {...props} /> : <Loading />;
+}
+
+function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHours }) {
+  const router = useRouter();
+  const [now] = useState(jakartaNow);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(`${now.date}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + i);
+    return { date: d.toISOString().slice(0, 10), label: DAY[d.getUTCDay()], num: d.getUTCDate(), hours: hours[KEYS[d.getUTCDay()]] };
+  });
+  const [date, setDate] = useState(days[0].date);
+  const [time, setTime] = useState<string | null>(null);
+  const [party, setParty] = useState(2);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const day = days.find((d) => d.date === date)!;
+  const slots: string[] = [];
+  if (day.hours) {
+    for (let m = toMin(day.hours.open); m < toMin(day.hours.close); m += 30) {
+      const t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+      if (date !== now.date || t > now.time) slots.push(t);
+    }
+  }
+
+  function submit() {
+    if (!time || pending) return;
+    setError(null);
+    start(async () => {
+      const res = await createReservation({ restaurantId, date, time, partySize: party, note: note.trim() || undefined });
+      if (res.ok) router.push(`/reservasi/${res.id}`);
+      else setError(res.error);
+    });
+  }
+
+  return (
+    <>
+      <section aria-label="Tanggal" className="flex flex-col gap-2">
+        <h2 className="font-display text-sub font-semibold">Tanggal</h2>
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+          {days.map((d) => (
+            <Chip
+              key={d.date}
+              selected={d.date === date}
+              onClick={() => {
+                setDate(d.date);
+                setTime(null);
+              }}
+              className="h-16 w-16 flex-col gap-1 px-0"
+            >
+              <span className="text-caption tabular">{d.label}</span>
+              <span className="font-display text-section font-semibold leading-none">{d.num}</span>
+            </Chip>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Jam" className="flex flex-col gap-2">
+        <h2 className="font-display text-sub font-semibold">Jam</h2>
+        {slots.length === 0 ? (
+          <p className="text-body text-ink-2">
+            {day.hours ? "Tidak ada jam tersisa hari ini, pilih tanggal lain." : "Restoran tutup di hari ini, pilih tanggal lain."}
+          </p>
+        ) : (
+          <div className="grid grid-cols-3 gap-2">
+            {slots.map((t) => (
+              <Chip key={t} selected={t === time} onClick={() => setTime(t)} className="h-11 text-body tabular">
+                {t.replace(":", ".")}
+              </Chip>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="flex items-center justify-between">
+        <h2 className="font-display text-sub font-semibold">Jumlah orang</h2>
+        <Stepper value={party} onChange={setParty} min={1} max={20} label="Jumlah orang" />
+      </section>
+
+      <Field label="Catatan (opsional)" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="Mis. kursi bayi, dekat jendela" />
+
+      <p className="text-small text-ink-2">
+        Deposit <span className="num">{formatRupiah(DEPOSIT)}</span>, dipotong dari tagihan di restoran.
+      </p>
+      {error && (
+        <p role="alert" className="text-small text-err-tx">
+          {error}
+        </p>
+      )}
+      <Button fullWidth disabled={!time || pending} onClick={submit}>
+        {pending ? "Memproses..." : "Lanjut ke deposit"}
+      </Button>
+    </>
+  );
+}

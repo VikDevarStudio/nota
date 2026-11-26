@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes } from "react";
 import { checkPayment, payOrder } from "@/app/bayar/actions";
 import { Loading } from "@/components/customer/loading";
-import { METHOD_LABEL, methodLabel, type PayMethod } from "@/components/customer/pay-method";
+import { methodLabel, type PayMethod } from "@/components/customer/pay-method";
+import { MethodList, SandboxNote, VerifyCard } from "@/components/customer/pay-parts";
 import { Button, Stamp, TearLine, TicketCard, TopBar } from "@/components/ui";
 import { formatRupiah } from "@/lib/format";
 
@@ -13,25 +14,9 @@ type PaymentStatus = "belum_bayar" | "lunas" | "gagal" | "kedaluwarsa";
 type Latest = { method: string; status: PaymentStatus; redirectUrl: string | null; createdAt: string };
 type View = "init" | "pilih" | "verifikasi" | "gagal";
 
-const HELPER: Record<PayMethod, string> = {
-  qris: "Scan dengan aplikasi bank atau e-wallet",
-  transfer: "Virtual account BCA, BNI, BRI, Permata",
-  ewallet: "GoPay, ShopeePay",
-};
 const FRESH_MS = 15 * 60 * 1000;
 const POLL_MS = 4000;
 const POLL_MAX_MS = 60_000;
-
-function SandboxNote() {
-  return (
-    <p className="text-small text-ink-2">
-      Mode uji (Sandbox): tidak ada uang asli. Selesaikan pembayaran dengan simulator Midtrans.{" "}
-      <a href="https://simulator.sandbox.midtrans.com" target="_blank" rel="noopener" className="font-semibold text-cobalt underline">
-        Buka simulator
-      </a>
-    </p>
-  );
-}
 
 function TextButton({ children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
@@ -169,18 +154,7 @@ export function PayView(props: {
       <>
         <TopBar title="Pembayaran" backHref={`/pesanan/${orderId}`} />
         <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-2 pb-6">
-          <TicketCard bodyClassName="p-0">
-            <div className="flex flex-col items-center gap-3 p-6 text-center" role="status">
-              <span aria-hidden="true" className="size-14 animate-spin rounded-full border-4 border-line border-t-cobalt" />
-              <h2 className="font-display text-section font-semibold">Memeriksa pembayaran</h2>
-              <p className="text-small text-ink-2">Menunggu konfirmasi dari {currentMethodName}</p>
-            </div>
-            <TearLine />
-            <div className="flex flex-col items-center gap-1 p-4 text-center">
-              <span className="num text-section">{formatRupiah(total)}</span>
-              <span className="text-small text-ink-2">Biasanya kurang dari 1 menit</span>
-            </div>
-          </TicketCard>
+          <VerifyCard methodName={currentMethodName} total={total} />
           {timedOut && <p className="text-small text-ink-2">Belum ada konfirmasi. Tekan &quot;Saya sudah bayar&quot; untuk memeriksa lagi.</p>}
           {error && (
             <p role="alert" className="text-small text-err-tx">
@@ -276,34 +250,7 @@ export function PayView(props: {
           <p className="text-body text-err-tx">Batas {maxAttempts} kali percobaan habis. Pesanan dibatalkan otomatis.</p>
         ) : (
           <>
-            <div role="radiogroup" aria-label="Metode pembayaran" className="flex flex-col gap-2">
-              {methods.map((m) => {
-                const selected = method === m;
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setMethod(m)}
-                    className={`press flex min-h-14 w-full items-center gap-3 rounded-panel bg-white p-4 text-left ${
-                      selected ? "border-2 border-ink" : "border-2 border-transparent shadow-l1"
-                    }`}
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="font-sans text-body font-semibold">{METHOD_LABEL[m]}</span>
-                      <span className="text-small text-ink-2">{HELPER[m]}</span>
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? "border-ink" : "border-line-ui"}`}
-                    >
-                      {selected && <span className="size-2.5 rounded-full bg-ink" />}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <MethodList methods={methods} value={method} onChange={setMethod} />
             <p className="text-small text-ink-2 tabular">
               Percobaan {Math.min(attempts + 1, maxAttempts)} dari {maxAttempts}
             </p>

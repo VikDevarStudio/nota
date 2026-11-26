@@ -8,6 +8,8 @@ import { SETUP_STEPS } from "@/components/owner/setup-header";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { IconButton, Panel } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
+import { getDashboard } from "@/lib/data/dashboard";
+import { formatRupiah } from "@/lib/format";
 import { unreadCount } from "@/lib/data/notifications";
 import { listRestaurantOrders } from "@/lib/data/orders";
 import { getMyRestaurant } from "@/lib/data/owner";
@@ -15,11 +17,12 @@ import { getMyRestaurant } from "@/lib/data/owner";
 export const metadata: Metadata = { title: "Ringkasan" };
 
 async function Summary() {
-  const [user, r, unread, active] = await Promise.all([
+  const [user, r, unread, active, dash] = await Promise.all([
     getCurrentUser(),
     getMyRestaurant(),
     unreadCount(),
     listRestaurantOrders({ status: "aktif" }),
+    getDashboard(),
   ]);
   if (!r) redirect("/owner/setup");
   const count = (s: string) => active.filter((o) => o.status === s).length;
@@ -72,12 +75,41 @@ async function Summary() {
           </Link>
         </div>
       </Panel>
+      <div className="grid grid-cols-2 gap-3">
+        <Panel className="flex flex-col gap-1">
+          <span className="font-sans text-small text-ink-2">Pesanan hari ini</span>
+          <span className="font-display text-title font-bold tabular">{dash?.ordersToday ?? 0}</span>
+        </Panel>
+        <Panel className="flex flex-col gap-1">
+          <span className="font-sans text-small text-ink-2">Omzet hari ini</span>
+          <span className="num text-section font-semibold">{formatRupiah(dash?.revenueToday ?? 0)}</span>
+        </Panel>
+      </div>
+      <Link href="/owner/reservasi" className="press flex min-h-14 items-center gap-3 rounded-panel bg-white p-4 shadow-l1">
+        <span className="min-w-0 flex-1 font-sans text-body font-semibold text-ink">Reservasi hari ini</span>
+        <span className="font-display text-section font-bold tabular">{dash?.reservationsToday ?? 0}</span>
+        <CaretRight size={20} className="shrink-0 text-ink-2" />
+      </Link>
+      <Panel className="flex flex-col gap-3">
+        <h2 className="font-display text-sub font-semibold">Menu terlaris hari ini</h2>
+        {dash?.topItems.length ? (
+          <ol className="flex flex-col gap-2">
+            {dash.topItems.map((i) => (
+              <li key={i.name} className="flex items-baseline justify-between gap-3 font-sans text-body">
+                <span className="min-w-0 truncate">{i.name}</span>
+                <span className="shrink-0 text-small text-ink-2 tabular">{i.qty} porsi</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="font-sans text-small text-ink-2">Belum ada pesanan hari ini</p>
+        )}
+      </Panel>
       <OpenToggle isOpen={r.is_open} />
     </div>
   );
 }
 
-// Dashboard tiles arrive in Sprint 4 (FR-06).
 export default function RingkasanPage() {
   return (
     <main className="flex flex-1 flex-col overflow-y-auto px-4 pt-6 pb-6">

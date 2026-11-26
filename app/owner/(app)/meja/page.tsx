@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { TableAddForm } from "@/components/owner/table-add-form";
@@ -37,7 +38,12 @@ async function TableList() {
 export default function MejaPage() {
   return (
     <main className="flex flex-1 flex-col overflow-y-auto px-4 pt-6 pb-6">
-      <h1 className="mb-4 font-display text-title font-bold">Meja</h1>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="font-display text-title font-bold">Meja</h1>
+        <Link href="/owner/reservasi" className="press inline-flex min-h-11 items-center rounded-full bg-sheet px-4 font-sans text-small font-semibold text-ink">
+          Reservasi →
+        </Link>
+      </div>
       <Suspense>
         <TableList />
       </Suspense>
