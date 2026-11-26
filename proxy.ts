@@ -6,9 +6,9 @@ import { NextResponse, type NextRequest } from "next/server";
 // in lib/auth.ts, close to the data; RLS is the final guard.
 // Two deployments of this codebase: NEXT_PUBLIC_APP=customer | owner (unset = both, local dev).
 const APP = process.env.NEXT_PUBLIC_APP;
-const OWNER_APP_PATHS = /^\/(owner|masuk|auth|api)(\/|$)/;
+const OWNER_APP_PATHS = /^\/(owner|masuk|auth|api|lengkapi-profil|legal)(\/|$)/;
 
-const PROTECTED = [/^\/owner(?!\/daftar)(\/|$)/, /^\/pesanan(\/|$)/, /^\/reservasi(\/|$)/, /^\/notifikasi(\/|$)/, /^\/bayar(\/|$)/];
+const PROTECTED = [/^\/owner(?!\/daftar)(\/|$)/, /^\/pesanan(\/|$)/, /^\/reservasi(\/|$)/, /^\/notifikasi(\/|$)/, /^\/(akun|lengkapi-profil)(\/|$)/, /^\/masuk\/sandi-baru/, /^\/bayar(\/|$)/];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

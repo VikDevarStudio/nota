@@ -8,7 +8,7 @@ export type ReservationDetail = Tables<"reservations"> & {
   restaurant: { name: string; slug: string } | null;
   table: { number: number } | null;
   payments: OrderPayment[];
-  customer?: { full_name: string | null } | null;
+  customer?: { full_name: string | null; username: string | null } | null;
 };
 
 const SELECT =
@@ -26,7 +26,7 @@ export const depositPaid = (r: Pick<ReservationDetail, "payments">) => r.payment
 export async function getReservation(id: string): Promise<ReservationDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = await createClient();
-  const { data, error } = await db.from("reservations").select(`${SELECT}, customer:profiles(full_name)`).eq("id", id).maybeSingle();
+  const { data, error } = await db.from("reservations").select(`${SELECT}, customer:profiles(full_name, username)`).eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   return data as ReservationDetail | null;
 }
@@ -48,7 +48,7 @@ export async function listRestaurantReservations(fromDate: string): Promise<Rese
   if (!r) return [];
   const { data, error } = await db
     .from("reservations")
-    .select(`${SELECT}, customer:profiles(full_name)`)
+    .select(`${SELECT}, customer:profiles(full_name, username)`)
     .eq("restaurant_id", r.id)
     .gte("date", fromDate)
     .order("date")

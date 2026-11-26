@@ -1,0 +1,33 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { deleteAccount } from "@/app/akun/actions";
+import { Button, Field } from "@/components/ui";
+
+export function DeleteAccount() {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <form
+      className="flex flex-col gap-4"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        const confirm = String(new FormData(e.currentTarget).get("confirm") ?? "");
+        setError(null);
+        start(async () => {
+          const r = await deleteAccount({ confirm }).catch(() => ({ ok: false as const, error: "Koneksi bermasalah. Coba lagi." }));
+          if (r.ok) router.replace(r.to ?? "/");
+          else setError(r.error);
+        });
+      }}
+    >
+      <Field label="Ketik HAPUS untuk konfirmasi" name="confirm" autoComplete="off" autoCapitalize="characters" error={error ?? undefined} required />
+      <Button type="submit" variant="destructive" fullWidth disabled={pending}>
+        {pending ? "Menghapus…" : "Hapus akun saya permanen"}
+      </Button>
+    </form>
+  );
+}

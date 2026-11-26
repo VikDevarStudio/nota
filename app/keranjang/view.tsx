@@ -76,11 +76,13 @@ export function KeranjangView() {
         tableId: cart.type === "dine_in" ? cart.tableId : null,
         note: cart.note,
         items: Object.values(cart.lines).map((l) => ({ menuItemId: l.menuItemId, qty: l.qty })),
-      }).catch(() => ({ ok: false as const, error: "Koneksi bermasalah. Cek internet lalu coba lagi.", needLogin: false }));
+      }).catch(() => ({ ok: false as const, error: "Koneksi bermasalah. Cek internet lalu coba lagi.", needLogin: false, needProfile: false }));
       if (res.ok) {
         setLeaving(true);
         cartActions.clear();
         router.push(`/pesanan/${res.orderId}`);
+      } else if (res.needProfile) {
+        router.push("/lengkapi-profil?next=/keranjang");
       } else if (res.needLogin) {
         router.push("/masuk?next=/keranjang");
       } else {

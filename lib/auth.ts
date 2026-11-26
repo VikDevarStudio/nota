@@ -6,7 +6,7 @@ export type Role = "customer" | "owner";
 
 /** Which app this deployment is: "customer", "owner", or unset = both (local dev). */
 export const APP = process.env.NEXT_PUBLIC_APP as "customer" | "owner" | undefined;
-export type CurrentUser = { id: string; email: string | null; role: Role; fullName: string | null };
+export type CurrentUser = { id: string; email: string | null; role: Role; fullName: string | null; username: string | null; phone: string | null };
 
 /** Data Access Layer: the one place that reads the session. Must be called inside <Suspense>. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -14,12 +14,14 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const { data: claims } = await supabase.auth.getClaims();
   const sub = claims?.claims?.sub;
   if (!sub) return null;
-  const { data: profile } = await supabase.from("profiles").select("role, full_name").eq("id", sub).single();
+  const { data: profile } = await supabase.from("profiles").select("role, full_name, username, phone").eq("id", sub).single();
   return {
     id: sub,
     email: (claims.claims.email as string | undefined) ?? null,
     role: (profile?.role as Role | undefined) ?? "customer",
     fullName: profile?.full_name ?? null,
+    username: profile?.username ?? null,
+    phone: profile?.phone ?? null,
   };
 }
 
@@ -30,6 +32,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 export async function requireRole(role: Role, next = "/"): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect(`/masuk?next=${encodeURIComponent(next)}`);
+  if (!user.username) redirect("/lengkapi-profil"); // name + username before ordering or running a restaurant
   if (role === "owner" && user.role !== "owner") redirect("/owner/daftar");
   return user;
 }

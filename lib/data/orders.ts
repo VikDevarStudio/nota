@@ -10,7 +10,7 @@ export type OrderDetail = Tables<"orders"> & {
   restaurant: { name: string; slug: string } | null;
   table: { number: number } | null;
   payments: OrderPayment[];
-  customer?: { full_name: string | null } | null;
+  customer?: { full_name: string | null; username: string | null } | null;
 };
 
 /** Derived payment state for UI + filters (FR-14). */
@@ -30,7 +30,7 @@ const SELECT =
 export async function getOrder(id: string): Promise<OrderDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = await createClient();
-  const { data, error } = await db.from("orders").select(`${SELECT}, customer:profiles(full_name)`).eq("id", id).maybeSingle();
+  const { data, error } = await db.from("orders").select(`${SELECT}, customer:profiles(full_name, username)`).eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
   return data as OrderDetail | null;
 }
@@ -53,7 +53,7 @@ export async function listRestaurantOrders(filter: OwnerOrderFilter = {}, limit 
   const db = await createClient();
   const { data: r } = await db.from("restaurants").select("id").eq("owner_id", user.id).maybeSingle();
   if (!r) return [];
-  let q = db.from("orders").select(`${SELECT}, customer:profiles(full_name)`).eq("restaurant_id", r.id).order("created_at", { ascending: false }).limit(limit);
+  let q = db.from("orders").select(`${SELECT}, customer:profiles(full_name, username)`).eq("restaurant_id", r.id).order("created_at", { ascending: false }).limit(limit);
   if (filter.status === "aktif") q = q.in("status", ["baru", "diproses", "siap"]);
   else if (filter.status) q = q.eq("status", filter.status);
   const { data, error } = await q;

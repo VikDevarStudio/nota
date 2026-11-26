@@ -62,11 +62,6 @@ export default function PesananPage() {
       <Suspense fallback={<Loading />}>
         <Orders />
       </Suspense>
-      <form action="/auth/keluar" method="post" className="mt-4">
-        <Button type="submit" variant="secondary" size="compact">
-          Keluar
-        </Button>
-      </form>
     </main>
   );
 }

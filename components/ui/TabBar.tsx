@@ -9,6 +9,7 @@ import {
   Receipt,
   SlidersHorizontal,
   Table,
+  UserCircle,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import Link from "next/link";
@@ -23,6 +24,7 @@ export const customerTabs: TabItem[] = [
   { href: "/pesanan", label: "Pesanan", icon: Receipt },
   { href: "/reservasi", label: "Reservasi", icon: CalendarBlank },
   { href: "/notifikasi", label: "Notifikasi", icon: Bell },
+  { href: "/akun", label: "Akun", icon: UserCircle },
 ];
 
 export const ownerTabs: TabItem[] = [

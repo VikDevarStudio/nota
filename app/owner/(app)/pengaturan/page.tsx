@@ -4,7 +4,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { OpenToggle } from "@/components/owner/open-toggle";
-import { Button } from "@/components/ui";
+import { AccountPanel } from "@/components/auth/account-panel";
+import { requireRole } from "@/lib/auth";
 import { getMyRestaurant } from "@/lib/data/owner";
 
 export const metadata: Metadata = { title: "Pengaturan" };
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Pengaturan" };
 const rowCls = "flex min-h-14 items-center gap-3 rounded-panel bg-white px-4 py-3 shadow-l1";
 
 async function Settings() {
-  const r = await getMyRestaurant();
+  const [r, user] = await Promise.all([getMyRestaurant(), requireRole("owner")]);
   if (!r) redirect("/owner/setup");
   return (
     <div className="flex flex-col gap-3">
@@ -31,11 +32,8 @@ async function Settings() {
         </span>
         <CaretRight size={20} className="shrink-0 text-ink-2" />
       </Link>
-      <form action="/auth/keluar" method="post" className="pt-3">
-        <Button type="submit" variant="destructive" fullWidth>
-          Keluar
-        </Button>
-      </form>
+      <h2 className="pt-3 font-display text-sub font-semibold">Akun kamu</h2>
+      <AccountPanel user={user} />
     </div>
   );
 }

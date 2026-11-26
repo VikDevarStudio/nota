@@ -40,6 +40,8 @@ const expectErr = async (label, fn) => {
 const ok = (label, cond) => { console.log(cond ? "OK" : "FAIL", label); if (!cond) process.exitCode = 1; };
 
 const owner = (await q(`insert into auth.users (email, raw_user_meta_data) values ('o@x','{"role":"owner","full_name":"Tini"}') returning id`)).rows[0].id;
+ok("sign-up metadata cannot grant owner", (await q(`select role from profiles where id=$1`, [owner])).rows[0].role === "customer");
+await q(`update profiles set role='owner' where id=$1`, [owner]); // owners come from become_owner(); tests set it directly
 const cust = (await q(`insert into auth.users (email) values ('c@x') returning id`)).rows[0].id;
 const cust2 = (await q(`insert into auth.users (email) values ('c2@x') returning id`)).rows[0].id;
 ok("profile roles from metadata", (await q(`select role from profiles where id=$1`, [owner])).rows[0].role === "owner");
@@ -173,6 +175,17 @@ await db.exec("set role anon");
 ok("anon still reads payment method flags", await q(`select qris from payment_settings`).then(() => true, () => false));
 await db.exec("reset role");
 const owner2 = (await q(`insert into auth.users (email, raw_user_meta_data) values ('o2@x','{"role":"owner"}') returning id`)).rows[0].id;
+await q(`update profiles set role='owner' where id=$1`, [owner2]);
 const rid2 = (await q(`insert into restaurants (owner_id,name,slug,is_open,order_prefix) values ($1,'Warung Lain','warung-lain',true,'W') returning id`, [owner2])).rows[0].id;
 await q(`insert into reservations (restaurant_id, customer_id, date, time, party_size, code) values ($1,$2,$3,'19:00',2,'')`, [rid2, cust2, resDate]);
 ok("second restaurant can also have R-0001", (await q(`select code from reservations where restaurant_id=$1`, [rid2])).rows[0].code === "R-0001");
+
+await as(cust, () => q(`update profiles set username='budi_99' where id=$1`, [cust]));
+await expectErr("username with spaces/uppercase", () => as(cust, () => q(`update profiles set username='Budi Santoso' where id=$1`, [cust])));
+await expectErr("username taken", () => as(cust2, () => q(`update profiles set username='budi_99' where id=$1`, [cust2])));
+ok("owner sees who ordered (username)", (await as(owner, () => q(`select username from profiles where id=$1`, [cust]))).rows[0]?.username === "budi_99");
+const gone = (await q(`insert into auth.users (email) values ('gone@x') returning id`)).rows[0].id;
+await q(`update profiles set username='gone_user' where id=$1`, [gone]);
+const goneOrder = await as(gone, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0]);
+await q(`delete from auth.users where id=$1`, [gone]);
+ok("deleting an account keeps the order, anonymised", (await q(`select customer_id from orders where id=$1`, [goneOrder.id])).rows[0]?.customer_id === null);

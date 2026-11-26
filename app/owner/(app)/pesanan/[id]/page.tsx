@@ -7,7 +7,7 @@ import { METHOD_LABEL, OrderStatusMark, paidPayment } from "@/components/owner/o
 import { BawaPulangBadge, Stamp, TableBadge, TearLine, TicketCard, TopBar } from "@/components/ui";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { getOrder, payState, type OrderDetail } from "@/lib/data/orders";
-import { formatJam, formatRupiah } from "@/lib/format";
+import { customerLabel, formatJam, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Detail pesanan" };
 
@@ -71,7 +71,7 @@ async function Detail({ params }: { params: PageProps<"/owner/pesanan/[id]">["pa
             <div className="flex flex-col gap-0.5">
               <span className="num text-section">{order.code}</span>
               <span className="font-sans text-small text-ink-2 tabular">
-                {order.customer?.full_name ?? "Pelanggan"} · Dibuat {formatJam(order.created_at)}
+                {customerLabel(order.customer)} · Dibuat {formatJam(order.created_at)}
               </span>
             </div>
           </div>

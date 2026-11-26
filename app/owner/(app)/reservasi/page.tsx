@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { customerLabel } from "@/lib/format";
 import { ReservationActions } from "@/components/owner/reservation-actions";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { Panel, Pill, Stamp, TableBadge } from "@/components/ui";
@@ -58,7 +59,7 @@ async function ReservationList() {
                         <span className="shrink-0 font-sans text-body font-semibold tabular">{x.time.slice(0, 5)}</span>
                       </span>
                       <span className="truncate font-sans text-small text-ink-2">
-                        {x.customer?.full_name ?? "Pelanggan"} · {x.party_size} orang
+                        {customerLabel(x.customer)} · {x.party_size} orang
                       </span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-2">
                         <StatusMark status={x.status} />

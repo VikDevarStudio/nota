@@ -8,7 +8,7 @@ import { BawaPulangBadge, TableBadge } from "@/components/ui";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { listRestaurantOrders, payState, type OrderDetail, type OwnerOrderFilter } from "@/lib/data/orders";
 import { getMyRestaurant } from "@/lib/data/owner";
-import { formatJam, formatRupiah } from "@/lib/format";
+import { customerLabel, formatJam, formatRupiah } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Pesanan" };
 
@@ -64,7 +64,7 @@ function OrderRow({ o }: { o: OrderDetail }) {
             <span className="num shrink-0 text-body">{formatRupiah(o.total)}</span>
           </span>
           <span className="truncate font-sans text-small text-ink-2 tabular">
-            {o.customer?.full_name ?? "Pelanggan"} · {formatJam(o.created_at)}
+            {customerLabel(o.customer)} · {formatJam(o.created_at)}
           </span>
           <span className="truncate font-sans text-small text-ink">{summary(o)}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-2">

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type PlaceOrderResult =
   | { ok: true; orderId: string; code: string; total: number }
-  | { ok: false; error: string; needLogin?: boolean };
+  | { ok: false; error: string; needLogin?: boolean; needProfile?: boolean };
 
 const input = z.object({
   restaurantId: z.uuid(),
@@ -26,6 +26,7 @@ export async function placeOrder(raw: z.input<typeof input>): Promise<PlaceOrder
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Pesanan tidak valid" };
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Masuk dulu untuk memesan.", needLogin: true };
+  if (!user.username) return { ok: false, error: "Lengkapi profil dulu.", needProfile: true };
 
   const { restaurantId, type, tableId, note, pickupAt, items } = parsed.data;
   if (type === "dine_in" && !tableId) return { ok: false, error: "Pilih nomor meja dulu." };

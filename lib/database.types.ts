@@ -59,7 +59,7 @@ export type Database = {
       orders: {
         Row: {
           accepted_at: string | null; cancel_reason: string | null; cancelled_at: string | null; cancelled_by: UserRole | null; code: string;
-          completed_at: string | null; created_at: string; customer_id: string; id: string; note: string | null; payment_attempts: number;
+          completed_at: string | null; created_at: string; customer_id: string | null; id: string; note: string | null; payment_attempts: number;
           pickup_at: string | null; ready_at: string | null; restaurant_id: string; status: OrderStatus; table_id: string | null; total: number; type: OrderType;
           discount: number; deposit_reservation_id: string | null;
         };
@@ -118,14 +118,14 @@ export type Database = {
         ];
       };
       profiles: {
-        Row: { created_at: string; full_name: string | null; id: string; phone: string | null; role: UserRole };
+        Row: { created_at: string; full_name: string | null; id: string; phone: string | null; role: UserRole; username: string | null };
         Insert: { created_at?: string; full_name?: string | null; id: string; phone?: string | null; role?: UserRole };
-        Update: { created_at?: string; full_name?: string | null; id?: string; phone?: string | null; role?: UserRole };
+        Update: { created_at?: string; full_name?: string | null; id?: string; phone?: string | null; role?: UserRole; username?: string | null };
         Relationships: [];
       };
       reservations: {
         Row: {
-          code: string; created_at: string; customer_id: string; date: string; deposit: number; id: string; note: string | null;
+          code: string; created_at: string; customer_id: string | null; date: string; deposit: number; id: string; note: string | null;
           party_size: number; restaurant_id: string; status: ReservationStatus; table_id: string | null; time: string;
         };
         Insert: {
