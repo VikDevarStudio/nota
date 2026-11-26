@@ -1,3 +1,4 @@
+import { DepositLine } from "@/components/order/deposit-line";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -88,6 +89,7 @@ async function Detail({ params }: { params: PageProps<"/owner/pesanan/[id]">["pa
           </ul>
           <TearLine />
           <div className="flex flex-col gap-3 p-4">
+            <DepositLine discount={order.discount} />
             <div className="flex items-center justify-between">
               <span className="font-sans text-body font-semibold">Total</span>
               <span className="num text-section">{formatRupiah(order.total)}</span>

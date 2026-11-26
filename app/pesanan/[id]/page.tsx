@@ -1,3 +1,4 @@
+import { DepositLine } from "@/components/order/deposit-line";
 import { Check } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -94,6 +95,7 @@ async function OrderDetail({ params }: { params: PageProps<"/pesanan/[id]">["par
         </ul>
         <TearLine />
         <div className="flex flex-col gap-3 p-4">
+          <DepositLine discount={order.discount} />
           <div className="flex items-center justify-between">
             <span className="font-sans text-body font-semibold">Total</span>
             <span className="num text-section">{formatRupiah(order.total)}</span>

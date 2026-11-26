@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { createReservation } from "@/app/reservasi/actions";
 import { Loading } from "@/components/customer/loading";
 import { useHydrated } from "@/components/customer/use-hydrated";
 import { Button, Chip, Field, PickerSheet, Stepper } from "@/components/ui";
 import { formatRupiah } from "@/lib/format";
 import type { OpeningHours } from "@/lib/hours";
+import { createClient } from "@/lib/supabase/client";
 
 const KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const DAY = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -48,6 +49,17 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+
+  const [full, setFull] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    createClient()
+      .rpc("reservation_full_slots", { p_restaurant_id: restaurantId, p_date: date, p_party_size: party })
+      .then(({ data }) => live && setFull((data ?? []).map((t) => t.slice(0, 5))));
+    return () => {
+      live = false;
+    };
+  }, [restaurantId, date, party]);
 
   const day = days.find((d) => d.date === date)!;
   const slots: string[] = [];
@@ -111,7 +123,7 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
               { label: "Sore", test: (h: number) => h >= 15 && h < 18 },
               { label: "Malam", test: (h: number) => h >= 18 },
             ]
-              .map((g) => ({ label: g.label, options: slots.filter((t) => g.test(Number(t.slice(0, 2)))).map((t) => ({ value: t, label: t.replace(":", ".") })) }))
+              .map((g) => ({ label: g.label, options: slots.filter((t) => g.test(Number(t.slice(0, 2)))).map((t) => ({ value: t, label: t.replace(":", "."), disabled: full.includes(t), hint: full.includes(t) ? "Penuh" : undefined })) }))
               .filter((g) => g.options.length > 0)}
           />
         )}

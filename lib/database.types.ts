@@ -61,6 +61,7 @@ export type Database = {
           accepted_at: string | null; cancel_reason: string | null; cancelled_at: string | null; cancelled_by: UserRole | null; code: string;
           completed_at: string | null; created_at: string; customer_id: string; id: string; note: string | null; payment_attempts: number;
           pickup_at: string | null; ready_at: string | null; restaurant_id: string; status: OrderStatus; table_id: string | null; total: number; type: OrderType;
+          discount: number; deposit_reservation_id: string | null;
         };
         Insert: {
           accepted_at?: string | null; cancel_reason?: string | null; cancelled_at?: string | null; cancelled_by?: UserRole | null; code: string;
@@ -179,6 +180,7 @@ export type Database = {
         Returns: Database["public"]["Tables"]["reservations"]["Row"];
         SetofOptions: { from: "*"; to: "reservations"; isOneToOne: true; isSetofReturn: false };
       };
+      reservation_full_slots: { Args: { p_restaurant_id: string; p_date: string; p_party_size: number }; Returns: string[] };
       current_role_is_owner: { Args: never; Returns: boolean };
       is_restaurant_owner: { Args: { rid: string }; Returns: boolean };
     };

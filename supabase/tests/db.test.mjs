@@ -126,3 +126,19 @@ await q(`insert into payments (order_id, method, status, amount) values ($1,'tra
 await expectErr("customer cancels a paid order", () => as(cust, () => q(`update orders set status='dibatalkan' where id=$1`, [o3.id])));
 await as(owner, () => q(`update orders set status='dibatalkan' where id=$1`, [o3.id]));
 ok("owner can cancel a paid order", (await q(`select status from orders where id=$1`, [o3.id])).rows[0].status === "dibatalkan");
+
+// full slots + deposit credit
+await q(`update tables set active=true where id=$1`, [t13]); // two 4-seat tables now
+const full1 = await as(cust2, async () => (await q(`select * from reservation_full_slots($1,$2::date,4)`, [rid, resDate])).rows);
+ok(`19:00 not full with 2 tables (got ${full1.length})`, full1.length === 0);
+await as(cust2, () => q(`select * from create_reservation($1,$2::date,'19:00',4)`, [rid, resDate]));
+const full2 = await as(cust2, async () => (await q(`select s::text t from reservation_full_slots($1,$2::date,4) s`, [rid, resDate])).rows);
+ok(`19:00 full after second booking (got ${full2.map((r) => r.t)})`, full2.length === 1 && full2[0].t === "19:00:00");
+
+const today = (await q(`select (now() at time zone 'Asia/Jakarta')::date::text d`)).rows[0].d;
+const dv = (await q(`insert into reservations (restaurant_id, customer_id, date, time, party_size, status, table_id, code) values ($1,$2,$3,'23:00',2,'dikonfirmasi',$4,'') returning id`, [rid, cust, today, t13])).rows[0].id;
+await q(`insert into payments (reservation_id, method, status, amount) values ($1,'qris','lunas',50000)`, [dv]);
+const credited = await as(cust, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0]);
+ok(`deposit deducted: total ${credited.total} discount ${credited.discount}`, credited.total === 106000 && credited.discount === 50000);
+const again = await as(cust, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0]);
+ok(`deposit used only once (2nd discount ${again.discount})`, again.discount === 0 && again.total === 156000);
