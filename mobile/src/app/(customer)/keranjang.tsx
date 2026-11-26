@@ -36,7 +36,7 @@ export default function Keranjang() {
           <Text style={T.small}>Pilih menu dulu, nanti muncul di sini.</Text>
           <Button
             title={cart ? `Kembali ke ${cart.restaurant.name}` : "Jelajahi restoran"}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/(customer)/(tabs)"))}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/jelajah"))}
           />
         </Empty>
       </Screen>

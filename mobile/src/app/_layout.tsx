@@ -26,6 +26,8 @@ function RootNavigator() {
   const complete = signedIn && !!profile?.username && !recovering;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.paper } }}>
+      {/* First = fallback when a protected screen disappears (sign in/out); it redirects. */}
+      <Stack.Screen name="index" />
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>

@@ -19,7 +19,7 @@ export default function CustomerTabs() {
 
   return (
     <NativeTabs tintColor={C.cobalt} backgroundColor={C.white}>
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="jelajah">
         <NativeTabs.Trigger.Label>Jelajah</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "safari", selected: "safari.fill" }} md="explore" />
       </NativeTabs.Trigger>

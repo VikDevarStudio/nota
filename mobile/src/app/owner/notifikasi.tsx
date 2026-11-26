@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Card, ErrorText } from "@/components/nota/ui";
@@ -37,7 +37,7 @@ export default function Notifikasi() {
   async function open(n: Notification) {
     if (!n.read) await supabase.from("notifications").update({ read: true }).eq("id", n.id).eq("user_id", uid);
     const to = n.link && routeFor(n.link);
-    if (to) router.push(to);
+    if (to) router.push(to as Href); // validated by routeFor
     else refresh();
   }
   async function markAll() {

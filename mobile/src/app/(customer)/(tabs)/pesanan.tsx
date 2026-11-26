@@ -23,7 +23,7 @@ export default function Pesanan() {
       <ErrorText>{error}</ErrorText>
       {data?.length === 0 && (
         <Empty title="Belum ada pesanan.">
-          <Button title="Jelajahi restoran" onPress={() => router.navigate("/(customer)/(tabs)")} />
+          <Button title="Jelajahi restoran" onPress={() => router.navigate("/jelajah")} />
         </Empty>
       )}
       {data?.map((o) => (

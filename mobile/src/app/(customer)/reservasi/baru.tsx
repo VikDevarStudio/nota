@@ -25,7 +25,7 @@ export default function ReservasiBaru() {
     return (
       <Screen>
         <Empty title="Pilih restoran dulu untuk reservasi.">
-          <Button title="Jelajahi restoran" onPress={() => router.navigate("/(customer)/(tabs)")} />
+          <Button title="Jelajahi restoran" onPress={() => router.navigate("/jelajah")} />
         </Empty>
       </Screen>
     );
