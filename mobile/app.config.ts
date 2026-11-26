@@ -6,7 +6,7 @@ const OWNER = process.env.APP_VARIANT === "owner";
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: OWNER ? "Nota Resto" : "Nota",
-  slug: OWNER ? "nota-resto" : "nota",
+  slug: "nota", // one EAS project builds both variants (package/name/scheme differ)
   version: "1.0.0",
   orientation: "portrait",
   icon: "./assets/images/icon.png",
@@ -28,5 +28,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ["expo-splash-screen", { backgroundColor: "#1F3FB8", image: "./assets/images/splash-icon.png", imageWidth: 96 }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
-  extra: { app: OWNER ? "owner" : "customer" },
+  extra: { app: OWNER ? "owner" : "customer", eas: { projectId: process.env.EAS_PROJECT_ID } },
 });
