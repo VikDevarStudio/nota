@@ -120,7 +120,7 @@ async function OrderDetail({ params }: { params: PageProps<"/pesanan/[id]">["par
               Bayar sekarang
             </Button>
           )}
-          {order.status === "baru" && <CancelOrder orderId={order.id} code={order.code} />}
+          {order.status === "baru" && payState(order) !== "lunas" && <CancelOrder orderId={order.id} code={order.code} />}
         </div>
       </TicketCard>
     </main>

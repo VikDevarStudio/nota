@@ -6,7 +6,7 @@ export type ChipOption = { label: string; href: string; selected: boolean };
 /** Link chips (same look as ui/Chip): off = white + L1, selected = ink fill, white text. */
 export function FilterChips({ label, options }: { label: string; options: ChipOption[] }) {
   return (
-    <nav aria-label={label} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+    <nav aria-label={label} className="-mx-4 flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 py-1">
       {options.map((o) => (
         <Link
           key={o.label}

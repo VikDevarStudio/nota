@@ -9,7 +9,7 @@ export function CategoryBar({ categories }: { categories: { id: string; name: st
   if (categories.length < 2) return null;
   return (
     <nav aria-label="Kategori menu" className="sticky top-0 z-10 bg-paper py-2">
-      <div className="flex gap-2 overflow-x-auto px-4 py-1">
+      <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 py-1">
         {categories.map((c) => (
           <Chip
             key={c.id}

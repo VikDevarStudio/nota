@@ -141,3 +141,22 @@ async function cancelIfOutOfAttempts(db: Db, orderId: string) {
   if (open && open.length > 0) return;
   await db.from("orders").update({ status: "dibatalkan", cancel_reason: `Pembayaran gagal ${MAX_PAYMENT_ATTEMPTS} kali` }).eq("id", orderId);
 }
+
+/** Called after an order is cancelled: expire any open bill at Midtrans so it can no longer be paid. */
+export async function closeOpenPayments(orderId: string): Promise<void> {
+  const db = createAdminClient();
+  const { data: open } = await db.from("payments").select("id").eq("order_id", orderId).eq("status", "belum_bayar");
+  for (const p of open ?? []) {
+    const synced = await syncPayment(p.id, db); // it may have been paid seconds ago: keep that truth
+    if (synced?.status === "belum_bayar") {
+      await expireTransaction(p.id);
+      await db.from("payments").update({ status: "kedaluwarsa", gateway_status: "closed_by_cancel" }).eq("id", p.id);
+    }
+  }
+}
+
+/** True when the order has a settled payment. */
+export async function isPaid(orderId: string): Promise<boolean> {
+  const { data } = await createAdminClient().from("payments").select("id").eq("order_id", orderId).eq("status", "lunas").limit(1);
+  return Boolean(data && data.length);
+}

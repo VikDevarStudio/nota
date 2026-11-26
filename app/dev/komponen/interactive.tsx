@@ -38,7 +38,7 @@ export function ChipDemo() {
   const [meja, setMeja] = useState(12);
   return (
     <div className="flex flex-col gap-3">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+      <div className="-mx-4 flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 py-1">
         {["Semua", "Makanan", "Minuman", "Camilan"].map((c) => (
           <Chip key={c} selected={cat === c} onClick={() => setCat(c)}>
             {c}

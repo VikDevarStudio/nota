@@ -112,3 +112,10 @@ await as(owner, () => q(`insert into storage.objects (bucket_id, name) values ('
 ok("owner uploads into own restaurant folder", (await q(`select count(*)::int n from storage.objects`)).rows[0].n === 1);
 await expectErr("customer uploads into restaurant folder", () => as(cust, () => q(`insert into storage.objects (bucket_id, name) values ('menu-photos', $1)`, [`${rid}/x.jpg`])));
 ok("bucket menu-photos is public with 2 MB limit", (await q(`select public, file_size_limit from storage.buckets where id='menu-photos'`)).rows[0].file_size_limit === "2097152" || (await q(`select file_size_limit::int n from storage.buckets where id='menu-photos'`)).rows[0].n === 2097152);
+
+// paid orders: customer may not cancel; owner still may (refund handled by the restaurant)
+const o3 = await as(cust, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0]);
+await q(`insert into payments (order_id, method, status, amount) values ($1,'transfer','lunas',$2)`, [o3.id, o3.total]);
+await expectErr("customer cancels a paid order", () => as(cust, () => q(`update orders set status='dibatalkan' where id=$1`, [o3.id])));
+await as(owner, () => q(`update orders set status='dibatalkan' where id=$1`, [o3.id]));
+ok("owner can cancel a paid order", (await q(`select status from orders where id=$1`, [o3.id])).rows[0].status === "dibatalkan");
