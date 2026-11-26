@@ -6,7 +6,7 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://nota-smoky.vercel.app
 export default function robots(): MetadataRoute.Robots {
   if (process.env.NEXT_PUBLIC_APP === "owner") return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: ["/", "/jelajah", "/r/", "/legal/"], disallow: ["/api/", "/owner", "/akun", "/pesanan", "/reservasi", "/bayar", "/keranjang", "/notifikasi", "/masuk"] },
+    rules: { userAgent: "*", allow: ["/", "/jelajah", "/r/", "/legal/", "/unduh"], disallow: ["/api/", "/owner", "/akun", "/pesanan", "/reservasi", "/bayar", "/keranjang", "/notifikasi", "/masuk"] },
     sitemap: `${SITE}/sitemap.xml`,
   };
 }
