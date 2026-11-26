@@ -36,9 +36,13 @@ export async function signInWithGoogle(): Promise<string | null> {
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo, skipBrowserRedirect: true } });
   if (error || !data.url) return "Masuk dengan Google belum tersedia.";
   const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (res.type !== "success") return null; // user closed the browser
+  // Android may deliver the redirect as a deep link instead ("dismiss"); src/app/auth.tsx finishes it then.
+  if (res.type !== "success") return null;
   const code = new URL(res.url).searchParams.get("code");
   if (!code) return "Masuk dengan Google gagal. Coba lagi.";
   const { error: ex } = await supabase.auth.exchangeCodeForSession(code);
-  return ex ? friendly(ex.message) : null;
+  if (!ex) return null;
+  // The deep-link route may have used the (single-use) code first.
+  const { data: now } = await supabase.auth.getSession();
+  return now.session ? null : friendly(ex.message);
 }

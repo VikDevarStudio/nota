@@ -28,6 +28,7 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.paper } }}>
       {/* First = fallback when a protected screen disappears (sign in/out); it redirects. */}
       <Stack.Screen name="index" />
+      <Stack.Screen name="auth" />
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
