@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { createReservation } from "@/app/reservasi/actions";
 import { Loading } from "@/components/customer/loading";
 import { useHydrated } from "@/components/customer/use-hydrated";
-import { Button, Chip, Field, Stepper } from "@/components/ui";
+import { Button, Chip, Field, PickerSheet, Stepper } from "@/components/ui";
 import { formatRupiah } from "@/lib/format";
 import type { OpeningHours } from "@/lib/hours";
 
@@ -68,7 +68,7 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
     <>
       <section aria-label="Tanggal" className="flex flex-col gap-2">
         <h2 className="font-display text-sub font-semibold">Tanggal</h2>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
           {days.map((d) => (
             <Chip
               key={d.date}
@@ -93,13 +93,20 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
             {day.hours ? "Tidak ada jam tersisa hari ini, pilih tanggal lain." : "Restoran tutup di hari ini, pilih tanggal lain."}
           </p>
         ) : (
-          <div className="grid grid-cols-3 gap-2">
-            {slots.map((t) => (
-              <Chip key={t} selected={t === time} onClick={() => setTime(t)} className="h-11 text-body tabular">
-                {t.replace(":", ".")}
-              </Chip>
-            ))}
-          </div>
+          <PickerSheet
+            label="Pilih jam"
+            placeholder="Pilih jam"
+            value={time}
+            onChange={setTime}
+            groups={[
+              { label: "Pagi", test: (h: number) => h < 11 },
+              { label: "Siang", test: (h: number) => h >= 11 && h < 15 },
+              { label: "Sore", test: (h: number) => h >= 15 && h < 18 },
+              { label: "Malam", test: (h: number) => h >= 18 },
+            ]
+              .map((g) => ({ label: g.label, options: slots.filter((t) => g.test(Number(t.slice(0, 2)))).map((t) => ({ value: t, label: t.replace(":", ".") })) }))
+              .filter((g) => g.options.length > 0)}
+          />
         )}
       </section>
 

@@ -5,13 +5,13 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { Loading } from "@/components/customer/loading";
 import { Screen } from "@/components/customer/screen";
 import { useHydrated } from "@/components/customer/use-hydrated";
-import { Button, Chip, Field, Stepper, TearLine, TicketCard, TopBar } from "@/components/ui";
+import { Button, Field, PickerSheet, Stepper, TearLine, TicketCard, TopBar } from "@/components/ui";
 import { cartActions, cartTotal, useCart } from "@/lib/cart";
 import { formatRupiah } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { placeOrder } from "./actions";
 
-type TableRow = { id: string; number: number; active: boolean };
+type TableRow = { id: string; number: number; capacity: number; active: boolean };
 
 function useTables(restaurantId: string | undefined) {
   const supabase = useMemo(() => createClient(), []);
@@ -22,7 +22,7 @@ function useTables(restaurantId: string | undefined) {
     let cancelled = false;
     supabase
       .from("tables")
-      .select("id, number, active")
+      .select("id, number, capacity, active")
       .eq("restaurant_id", restaurantId)
       .order("number")
       .then(({ data, error }) => {
@@ -112,23 +112,17 @@ export function KeranjangView() {
             {!failed && tables === null && <p className="text-small text-ink-2">Memuat meja...</p>}
             {tables && tables.length === 0 && <p className="text-small text-ink-2">Restoran ini belum menambahkan meja.</p>}
             {tables && tables.length > 0 && (
-              <ul className="grid grid-cols-3 gap-x-3 gap-y-2">
-                {tables.map((t) => (
-                  <li key={t.id} className="flex flex-col items-center gap-0.5">
-                    <Chip
-                      mono
-                      className="w-full"
-                      selected={cart.tableId === t.id}
-                      disabled={!t.active}
-                      aria-label={`Meja ${t.number}${t.active ? "" : ", tidak tersedia"}`}
-                      onClick={() => cartActions.setTable(t.id, t.number)}
-                    >
-                      {t.number}
-                    </Chip>
-                    {!t.active && <span className="text-caption text-ink-3">Tidak tersedia</span>}
-                  </li>
-                ))}
-              </ul>
+              <PickerSheet
+                label="Pilih meja"
+                placeholder="Pilih nomor meja"
+                mono
+                value={cart.tableId}
+                onChange={(id) => {
+                  const t = tables.find((x) => x.id === id);
+                  if (t) cartActions.setTable(t.id, t.number);
+                }}
+                groups={[{ options: tables.map((t) => ({ value: t.id, label: `Meja ${t.number}`, hint: t.active ? `${t.capacity} orang` : "Tidak tersedia", disabled: !t.active })) }]}
+              />
             )}
           </section>
         )}

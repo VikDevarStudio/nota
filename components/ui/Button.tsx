@@ -40,7 +40,7 @@ export function Button({
   ...rest
 }: Props) {
   const cls = cx(
-    "press inline-flex items-center justify-center gap-2 rounded-full px-6 font-sans text-body font-semibold leading-none tracking-[0.01em]",
+    "press inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 font-sans text-body font-semibold leading-none tracking-[0.01em]",
     sizes[size],
     fullWidth && "w-full",
     disabled ? "cursor-not-allowed bg-sheet text-line-ui" : variants[variant],

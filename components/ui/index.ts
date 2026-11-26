@@ -14,3 +14,4 @@ export { Chip } from "./Chip";
 export { Field } from "./Field";
 export { Panel } from "./Panel";
 export { TopBar } from "./TopBar";
+export { PickerSheet } from "./PickerSheet";
