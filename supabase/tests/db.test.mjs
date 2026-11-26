@@ -98,12 +98,19 @@ const cn = (await as(cust, () => q(`select title from notifications`))).rows.map
 ok(`customer notifications: ${cn.join(" | ")}`, cn.includes("Pesanan selesai"));
 ok("customer cannot read owner notifications", !cn.includes("Pesanan baru"));
 
-const res = await as(cust, async () => (await q(`insert into reservations (restaurant_id, customer_id, date, time, party_size) values ($1,$2,'2026-12-01','19:00',4) returning code`, [rid, cust])).rows[0]);
+await q(`update restaurants set opening_hours = (select jsonb_object_agg(d, '{"open":"08:00","close":"21:00"}'::jsonb) from unnest(array['mon','tue','wed','thu','fri','sat','sun']) d) where id=$1`, [rid]);
+const resDate = (await q(`select ((now() at time zone 'Asia/Jakarta')::date + 1)::text d`)).rows[0].d;
+await expectErr("reservation by direct insert", () => as(cust, () => q(`insert into reservations (restaurant_id, customer_id, date, time, party_size) values ($1,$2,$3,'19:00',4)`, [rid, cust, resDate])));
+await expectErr("reservation outside opening hours", () => as(cust, () => q(`select * from create_reservation($1,$2::date,'22:00',2)`, [rid, resDate])));
+await expectErr("party bigger than any table", () => as(cust, () => q(`select * from create_reservation($1,$2::date,'19:00',9)`, [rid, resDate])));
+const res = await as(cust, async () => (await q(`select * from create_reservation($1,$2::date,'19:00',4)`, [rid, resDate])).rows[0]);
 ok(`reservation code R-0001 (got ${res.code})`, res.code === "R-0001");
+await expectErr("slot full (only table 12 is active + fits)", () => as(cust2, () => q(`select * from create_reservation($1,$2::date,'19:00',4)`, [rid, resDate])));
 await expectErr("customer confirms own reservation", async () => {
   const r = await as(cust, () => q(`update reservations set status='dikonfirmasi' returning id`));
   if (!r.rows.length) throw new Error("0 rows");
 });
+await expectErr("owner confirms without a table", () => as(owner, () => q(`update reservations set status='dikonfirmasi'`)));
 await as(owner, () => q(`update reservations set status='dikonfirmasi', table_id=$1`, [t12]));
 ok("owner confirmed reservation", (await q(`select status from reservations`)).rows[0].status === "dikonfirmasi");
 

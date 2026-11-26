@@ -174,6 +174,11 @@ export type Database = {
         Returns: Database["public"]["Tables"]["orders"]["Row"];
         SetofOptions: { from: "*"; to: "orders"; isOneToOne: true; isSetofReturn: false };
       };
+      create_reservation: {
+        Args: { p_restaurant_id: string; p_date: string; p_time: string; p_party_size: number; p_note?: string };
+        Returns: Database["public"]["Tables"]["reservations"]["Row"];
+        SetofOptions: { from: "*"; to: "reservations"; isOneToOne: true; isSetofReturn: false };
+      };
       current_role_is_owner: { Args: never; Returns: boolean };
       is_restaurant_owner: { Args: { rid: string }; Returns: boolean };
     };

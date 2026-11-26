@@ -160,3 +160,70 @@ export async function isPaid(orderId: string): Promise<boolean> {
   const { data } = await createAdminClient().from("payments").select("id").eq("order_id", orderId).eq("status", "lunas").limit(1);
   return Boolean(data && data.length);
 }
+
+/**
+ * FR-09 deposit for a reservation (default Rp50.000, deducted from the bill at the restaurant).
+ * shortcut: no attempt limit for deposits (orders have 3); add a counter if abuse shows up.
+ */
+export async function startDepositPayment(params: {
+  reservationId: string;
+  method: PaymentMethod;
+  customerId: string;
+  customerEmail: string | null;
+  customerName: string | null;
+  siteUrl: string;
+}): Promise<Payment> {
+  const db = createAdminClient();
+  const { data: v } = await db.from("reservations").select("id, code, customer_id, restaurant_id, status, deposit").eq("id", params.reservationId).maybeSingle();
+  if (!v || v.customer_id !== params.customerId) throw new PaymentError("Reservasi tidak ditemukan.");
+  if (!["menunggu", "dikonfirmasi"].includes(v.status)) throw new PaymentError("Reservasi ini sudah ditutup.");
+  if (v.deposit <= 0) throw new PaymentError("Reservasi ini tidak butuh deposit.");
+
+  const { data: settings } = await db.from("payment_settings").select("*").eq("restaurant_id", v.restaurant_id).maybeSingle();
+  if (!settings?.online_enabled || !settings[params.method]) throw new PaymentError("Metode ini tidak tersedia di restoran ini.");
+
+  const { data: bills } = await db.from("payments").select("id, status").eq("reservation_id", v.id).in("status", ["belum_bayar", "lunas"]);
+  for (const b of bills ?? []) {
+    const synced = b.status === "lunas" ? b : await syncPayment(b.id, db);
+    if (synced?.status === "lunas") throw new PaymentError("Deposit sudah dibayar.");
+    if (synced?.status !== "belum_bayar") continue;
+    await expireTransaction(b.id);
+    await db.from("payments").update({ status: "kedaluwarsa", gateway_status: "closed_by_retry" }).eq("id", b.id);
+  }
+
+  const expiresAt = new Date(Date.now() + PAYMENT_TTL_MINUTES * 60_000).toISOString();
+  const { data: payment, error } = await db
+    .from("payments")
+    .insert({ reservation_id: v.id, method: params.method, amount: v.deposit, status: "belum_bayar", expires_at: expiresAt })
+    .select("*")
+    .single();
+  if (error || !payment) throw new Error(error?.message ?? "Gagal membuat tagihan deposit");
+  try {
+    const snap = await createSnapTransaction({
+      midtransOrderId: payment.id,
+      amount: v.deposit,
+      method: params.method,
+      items: [{ id: "deposit", name: `Deposit reservasi ${v.code}`, price: v.deposit, quantity: 1 }],
+      customer: { email: params.customerEmail, name: params.customerName },
+      finishUrl: `${params.siteUrl}/reservasi/${v.id}`,
+    });
+    const { data: updated } = await db.from("payments").update({ gateway_ref: snap.token, redirect_url: snap.redirect_url, gateway_status: "created" }).eq("id", payment.id).select("*").single();
+    return updated ?? payment;
+  } catch (e) {
+    await db.from("payments").delete().eq("id", payment.id);
+    throw e instanceof PaymentError ? e : new PaymentError("Midtrans belum bisa membuat tagihan. Coba lagi sebentar.");
+  }
+}
+
+/** Expire open deposit bills after a reservation is cancelled. */
+export async function closeOpenDeposits(reservationId: string): Promise<void> {
+  const db = createAdminClient();
+  const { data: open } = await db.from("payments").select("id").eq("reservation_id", reservationId).eq("status", "belum_bayar");
+  for (const p of open ?? []) {
+    const synced = await syncPayment(p.id, db);
+    if (synced?.status === "belum_bayar") {
+      await expireTransaction(p.id);
+      await db.from("payments").update({ status: "kedaluwarsa", gateway_status: "closed_by_cancel" }).eq("id", p.id);
+    }
+  }
+}
