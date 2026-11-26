@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { createReservation } from "@/app/reservasi/actions";
 import { Loading } from "@/components/customer/loading";
 import { useHydrated } from "@/components/customer/use-hydrated";
@@ -50,6 +50,19 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
+  // Next keeps hidden routes alive (Activity); reset after a submit when the page is hidden.
+  const submitted = useRef(false);
+  useLayoutEffect(
+    () => () => {
+      if (!submitted.current) return;
+      submitted.current = false;
+      setTime(null);
+      setNote("");
+      setParty(2);
+    },
+    [],
+  );
+
   const [full, setFull] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
@@ -82,10 +95,7 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
     start(async () => {
       const res = await createReservation({ restaurantId, date, time, partySize: party, note: note.trim() || undefined });
       if (!res.ok) return setError(res.error);
-      // Next keeps this page's state for back-navigation; start blank next visit.
-      setTime(null);
-      setNote("");
-      setParty(2);
+      submitted.current = true;
       router.push(`/reservasi/${res.id}`);
     });
   }
