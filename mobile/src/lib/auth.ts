@@ -1,3 +1,4 @@
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import { makeRedirectUri } from "expo-auth-session";
 import * as WebBrowser from "expo-web-browser";
 import { supabase } from "./supabase";
@@ -27,11 +28,40 @@ export function friendly(message: string) {
 
 export const TAKEN = "Email ini sudah terdaftar. Silakan masuk, lanjut dengan Google, atau pakai Lupa kata sandi.";
 
+// Native Google account picker (APK only; Expo Go lacks the native module, so it falls back to the browser flow).
+const WEB_CLIENT_ID = "542472138591-va4k095soaujkamon8ghvqc4l948okek.apps.googleusercontent.com"; // public OAuth client id
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const native: typeof import("@react-native-google-signin/google-signin") | null = (() => {
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return null;
+  try {
+    const m = require("@react-native-google-signin/google-signin") as typeof import("@react-native-google-signin/google-signin");
+    m.GoogleSignin.configure({ webClientId: WEB_CLIENT_ID });
+    return m;
+  } catch {
+    return null;
+  }
+})();
+
+export async function signInWithGoogle(): Promise<string | null> {
+  if (!native) return signInWithGoogleBrowser();
+  try {
+    await native.GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    const res = await native.GoogleSignin.signIn();
+    if (!native.isSuccessResponse(res)) return null; // user closed the picker
+    if (!res.data.idToken) return "Masuk dengan Google gagal. Coba lagi.";
+    const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: res.data.idToken });
+    return error ? friendly(error.message) : null;
+  } catch (e) {
+    if (native.isErrorWithCode(e) && e.code === native.statusCodes.IN_PROGRESS) return null;
+    return "Masuk dengan Google gagal. Coba lagi.";
+  }
+}
+
 /**
- * Google via the system browser + PKCE. Needs a development build or the APK (custom scheme);
+ * Fallback: Google via the system browser + PKCE. Needs a development build or the APK (custom scheme);
  * Expo Go can't receive the redirect. Register "nota://**" and "notaresto://**" in Supabase Redirect URLs.
  */
-export async function signInWithGoogle(): Promise<string | null> {
+async function signInWithGoogleBrowser(): Promise<string | null> {
   const redirectTo = makeRedirectUri({ path: "auth" });
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo, skipBrowserRedirect: true } });
   if (error || !data.url) return "Masuk dengan Google belum tersedia.";

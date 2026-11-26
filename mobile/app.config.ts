@@ -29,6 +29,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: [
     "expo-router",
     "expo-sqlite",
+    // iosUrlScheme is required by the plugin; we only ship Android, so the web client's reversed id is a placeholder.
+    ["@react-native-google-signin/google-signin", { iosUrlScheme: "com.googleusercontent.apps.542472138591-va4k095soaujkamon8ghvqc4l948okek" }],
     ["expo-splash-screen", { backgroundColor: "#1F3FB8", image: "./assets/images/splash-icon.png", imageWidth: 96 }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
