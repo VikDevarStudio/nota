@@ -119,7 +119,7 @@ export function PayView(props: {
     busyRef.current = true;
     setBusy(true);
     setError(null);
-    const res = await payOrder(orderId, m);
+    const res = await payOrder(orderId, m).catch(() => ({ ok: false as const, error: "Koneksi bermasalah. Cek internet lalu coba lagi." }));
     if (!res.ok) {
       setError(res.error);
       busyRef.current = false;

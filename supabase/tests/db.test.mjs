@@ -44,7 +44,9 @@ const cust = (await q(`insert into auth.users (email) values ('c@x') returning i
 const cust2 = (await q(`insert into auth.users (email) values ('c2@x') returning id`)).rows[0].id;
 ok("profile roles from metadata", (await q(`select role from profiles where id=$1`, [owner])).rows[0].role === "owner");
 
-const rid = await as(owner, async () => (await q(`insert into restaurants (owner_id,name,slug,is_open,order_seq) values ($1,'Warung Bu Tini','warung-bu-tini',true,411) returning id`, [owner])).rows[0].id);
+await expectErr("owner seeds internal counters on insert", () => as(owner, () => q(`insert into restaurants (owner_id,name,slug,order_seq) values ($1,'Z','z',5)`, [owner])));
+const rid = await as(owner, async () => (await q(`insert into restaurants (owner_id,name,slug) values ($1,'Warung Bu Tini','warung-bu-tini') returning id`, [owner])).rows[0].id);
+await q(`update restaurants set is_open = true, order_seq = 411 where id = $1`, [rid]);
 await expectErr("customer creates restaurant", () => as(cust, () => q(`insert into restaurants (owner_id,name,slug) values ($1,'X','x')`, [cust])));
 const items = await as(owner, async () => {
   await q(`insert into tables (restaurant_id,number,capacity) values ($1,12,4),($1,13,4)`, [rid]);
@@ -154,3 +156,23 @@ await as(cust2, () => q(`select become_owner()`));
 ok("become_owner promotes only the caller", (await q(`select role from profiles where id=$1`, [cust2])).rows[0].role === "owner" && (await q(`select role from profiles where id=$1`, [cust])).rows[0].role === "customer");
 await db.exec("set role anon");
 await expectErr("anon cannot become owner", () => q(`select public.become_owner()`)).finally(() => db.exec("reset role"));
+
+// ── audit fixes (migration 12) ──
+const o4 = await as(cust, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0]);
+await q(`insert into payments (order_id, method, status, amount) values ($1,'qris','belum_bayar',$2)`, [o4.id, o4.total]);
+await expectErr("customer cancels while a bill is open", () => as(cust, async () => {
+  const r = await q(`update orders set status='dibatalkan' where id=$1 returning id`, [o4.id]);
+  if (!r.rows.length) throw new Error("no row");
+}));
+await expectErr("customer rewrites cancel_reason without cancelling", () => as(cust, () => q(`update orders set cancel_reason='x' where id=$1`, [o4.id])));
+const fresh2 = (await q(`select id from reservations where customer_id=$1 and status='menunggu' limit 1`, [cust2])).rows[0]?.id;
+if (fresh2) await expectErr("customer assigns a table to own reservation", () => as(cust2, () => q(`update reservations set table_id=$1 where id=$2`, [t12, fresh2])));
+await db.exec("set role anon");
+await expectErr("anon reads owners' bank numbers", () => q(`select bank_account from payment_settings`)).finally(() => db.exec("reset role"));
+await db.exec("set role anon");
+ok("anon still reads payment method flags", await q(`select qris from payment_settings`).then(() => true, () => false));
+await db.exec("reset role");
+const owner2 = (await q(`insert into auth.users (email, raw_user_meta_data) values ('o2@x','{"role":"owner"}') returning id`)).rows[0].id;
+const rid2 = (await q(`insert into restaurants (owner_id,name,slug,is_open,order_prefix) values ($1,'Warung Lain','warung-lain',true,'W') returning id`, [owner2])).rows[0].id;
+await q(`insert into reservations (restaurant_id, customer_id, date, time, party_size, code) values ($1,$2,$3,'19:00',2,'')`, [rid2, cust2, resDate]);
+ok("second restaurant can also have R-0001", (await q(`select code from reservations where restaurant_id=$1`, [rid2])).rows[0].code === "R-0001");

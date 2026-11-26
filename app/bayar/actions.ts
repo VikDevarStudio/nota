@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { siteUrl } from "@/lib/site";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -8,13 +8,6 @@ import { PaymentError, latestPayment, startPayment, syncPayment, type Payment } 
 
 export type PayResult = { ok: true; redirectUrl: string | null; status: Payment["status"] } | { ok: false; error: string };
 export type CheckResult = { ok: true; status: Payment["status"] | null; attempts: number } | { ok: false; error: string };
-
-async function siteUrl() {
-  const env = process.env.NEXT_PUBLIC_SITE_URL;
-  if (env) return env.replace(/\/$/, "");
-  const h = await headers();
-  return h.get("origin") ?? `http://${h.get("host") ?? "localhost:3000"}`;
-}
 
 /** Ownership check through RLS: the signed-in customer can only read their own order. */
 async function ownOrder(orderId: string) {

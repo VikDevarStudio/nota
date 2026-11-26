@@ -44,8 +44,12 @@ export async function setOrderStatus(raw: z.input<typeof input>): Promise<Status
 export async function cancelMyOrder(orderId: string): Promise<StatusResult> {
   const user = await requireRole("customer");
   if (!z.uuid().safeParse(orderId).success) return { ok: false, error: "Permintaan tidak valid." };
-  if (await isPaid(orderId)) return { ok: false, error: "Pesanan sudah dibayar. Hubungi restoran untuk membatalkan." };
   const db = await createClient();
+  // Ownership first (RLS), then close any live Midtrans bill, then cancel (DB blocks cancel while a bill is open).
+  const { data: own } = await db.from("orders").select("id").eq("id", orderId).eq("customer_id", user.id).maybeSingle();
+  if (!own) return { ok: false, error: "Pesanan tidak ditemukan." };
+  await closeOpenPayments(orderId);
+  if (await isPaid(orderId)) return { ok: false, error: "Pesanan sudah dibayar. Hubungi restoran untuk membatalkan." };
   const { data, error } = await db
     .from("orders")
     .update({ status: "dibatalkan", cancel_reason: "Dibatalkan pelanggan" })
@@ -55,6 +59,5 @@ export async function cancelMyOrder(orderId: string): Promise<StatusResult> {
     .maybeSingle();
   if (error) return { ok: false, error: "Pesanan sudah diproses restoran, tidak bisa dibatalkan." };
   if (!data) return { ok: false, error: "Pesanan tidak ditemukan." };
-  await closeOpenPayments(orderId);
   return { ok: true };
 }

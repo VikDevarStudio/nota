@@ -76,7 +76,7 @@ export function KeranjangView() {
         tableId: cart.type === "dine_in" ? cart.tableId : null,
         note: cart.note,
         items: Object.values(cart.lines).map((l) => ({ menuItemId: l.menuItemId, qty: l.qty })),
-      });
+      }).catch(() => ({ ok: false as const, error: "Koneksi bermasalah. Cek internet lalu coba lagi.", needLogin: false }));
       if (res.ok) {
         setLeaving(true);
         cartActions.clear();

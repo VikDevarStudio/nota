@@ -40,6 +40,12 @@ export function homeFor(role: Role) {
 
 /** Only same-site relative paths are allowed as post-login targets (no open redirect). */
 export function safeNext(next: string | null | undefined): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
-  return next;
+  // Whitespace/backslash are rejected: the URL parser drops tabs ("/<TAB>/evil.com" -> //evil.com).
+  if (!next || !next.startsWith("/") || /[\s\\]/.test(next)) return null;
+  try {
+    const u = new URL(next, "http://x");
+    return u.origin === "http://x" && !next.startsWith("//") ? u.pathname + u.search + u.hash : null;
+  } catch {
+    return null;
+  }
 }

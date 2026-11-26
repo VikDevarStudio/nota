@@ -186,6 +186,10 @@ export async function saveMenuItem(_prev: ActionResult, formData: FormData): Pro
   });
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Data belum lengkap");
   const { id, ...fields } = parsed.data;
+  if (fields.category_id) {
+    const { count } = await db.from("categories").select("id", { count: "exact", head: true }).eq("id", fields.category_id).eq("restaurant_id", restaurant.id);
+    if (!count) return fail("Kategori tidak dikenal.");
+  }
   const row = { ...fields, description: fields.description ?? null, category_id: fields.category_id ?? null };
 
   let itemId = id;
@@ -288,7 +292,8 @@ export async function savePaymentSettings(raw: z.input<typeof paymentSchema>): P
   if (!parsed.success) return fail("Data metode pembayaran tidak valid.");
   const s = parsed.data;
   if (s.online_enabled && !s.qris && !s.transfer && !s.ewallet) return fail("Aktifkan minimal satu metode, atau matikan pembayaran online.");
-  const { error } = await db.from("payment_settings").upsert({ restaurant_id: restaurant.id, ...s }, { onConflict: "restaurant_id" });
+  // Row is created with the restaurant; plain update avoids upsert needing SELECT on the bank columns.
+  const { error } = await db.from("payment_settings").update(s).eq("restaurant_id", restaurant.id);
   if (error) return fail(dbError(error.message));
   updateTag(CATALOG_TAG);
   return OK;

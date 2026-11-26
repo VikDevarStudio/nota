@@ -11,12 +11,14 @@ export type MenuItem = Pick<Tables<"menu_items">, "id" | "name" | "description" 
 export type Category = Pick<Tables<"categories">, "id" | "name" | "sort">;
 export type DiningTable = Pick<Tables<"tables">, "id" | "number" | "capacity" | "active" | "reservable">;
 export type PaymentSettings = Omit<Tables<"payment_settings">, "restaurant_id">;
+/** What the public may see: which methods are on (bank/e-wallet numbers are owner-only). */
+export type PublicPaymentSettings = Pick<PaymentSettings, "online_enabled" | "qris" | "transfer" | "ewallet">;
 
 export type RestaurantDetail = RestaurantCard & {
   categories: Category[];
   items: MenuItem[];
   tables: DiningTable[];
-  payment: PaymentSettings | null;
+  payment: PublicPaymentSettings | null;
 };
 
 const CARD = "id, name, slug, cuisine, address, photo_url, is_open, opening_hours";
@@ -76,7 +78,7 @@ export async function getRestaurantBySlug(slug: string): Promise<RestaurantDetai
     db.from("categories").select("id, name, sort").eq("restaurant_id", r.id).order("sort"),
     db.from("menu_items").select("id, name, description, price, photo_url, is_available, category_id, sort").eq("restaurant_id", r.id).order("sort"),
     db.from("tables").select("id, number, capacity, active, reservable").eq("restaurant_id", r.id).order("number"),
-    db.from("payment_settings").select("online_enabled, qris, transfer, ewallet, bank_name, bank_account, bank_holder, ewallet_number").eq("restaurant_id", r.id).maybeSingle(),
+    db.from("payment_settings").select("online_enabled, qris, transfer, ewallet").eq("restaurant_id", r.id).maybeSingle(),
   ]);
   for (const res of [cats, items, tables, pay]) if (res.error) throw new Error(res.error.message);
   return { ...r, categories: cats.data ?? [], items: items.data ?? [], tables: tables.data ?? [], payment: pay.data ?? null };

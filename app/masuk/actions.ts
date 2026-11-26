@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { siteUrl } from "@/lib/site";
 import { z } from "zod";
 import { safeNext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -8,18 +8,11 @@ import { createClient } from "@/lib/supabase/server";
 export type MagicLinkState = { status: "idle" | "sent" | "error"; message?: string; email?: string };
 
 const schema = z.object({
-  email: z.email("Format email belum benar"),
+  email: z.string().trim().toLowerCase().pipe(z.email("Format email belum benar")),
   fullName: z.string().trim().max(60).optional(),
   role: z.enum(["customer", "owner"]).default("customer"),
   next: z.string().optional(),
 });
-
-async function siteUrl() {
-  const env = process.env.NEXT_PUBLIC_SITE_URL;
-  if (env) return env.replace(/\/$/, "");
-  const h = await headers();
-  return h.get("origin") ?? `http://${h.get("host") ?? "localhost:3000"}`;
-}
 
 function friendly(message: string) {
   if (/rate limit/i.test(message)) return "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.";

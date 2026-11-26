@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { siteUrl } from "@/lib/site";
 import { z } from "zod";
 import { getCurrentUser, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +8,7 @@ import { PaymentError, closeOpenDeposits, startDepositPayment, syncPayment, type
 
 type Fail = { ok: false; error: string; needLogin?: boolean };
 
-const KNOWN = ["Restoran tutup di jam itu", "Slot penuh, pilih jam lain", "Jam sudah lewat", "Tanggal reservasi maksimal 30 hari ke depan", "Jumlah orang 1 sampai 20", "Restoran tidak ditemukan"];
+const KNOWN = ["Kamu sudah punya reservasi", "Restoran tutup di jam itu", "Slot penuh, pilih jam lain", "Jam sudah lewat", "Tanggal reservasi maksimal 30 hari ke depan", "Jumlah orang 1 sampai 20", "Restoran tidak ditemukan"];
 
 const createInput = z.object({
   restaurantId: z.uuid(),
@@ -27,15 +27,8 @@ export async function createReservation(raw: z.input<typeof createInput>): Promi
   const { restaurantId, date, time, partySize, note } = parsed.data;
   const db = await createClient();
   const { data, error } = await db.rpc("create_reservation", { p_restaurant_id: restaurantId, p_date: date, p_time: time, p_party_size: partySize, p_note: note || undefined });
-  if (error || !data) return { ok: false, error: KNOWN.find((m) => error?.message.includes(m)) ?? "Reservasi gagal dibuat. Coba lagi." };
+  if (error || !data) return { ok: false, error: error && KNOWN.some((m) => error.message.includes(m)) ? error.message : "Reservasi gagal dibuat. Coba lagi." };
   return { ok: true, id: data.id, code: data.code };
-}
-
-async function siteUrl() {
-  const env = process.env.NEXT_PUBLIC_SITE_URL;
-  if (env) return env.replace(/\/$/, "");
-  const h = await headers();
-  return h.get("origin") ?? `http://${h.get("host") ?? "localhost:3000"}`;
 }
 
 /** Deposit → Midtrans Snap (sandbox). Client redirects to redirectUrl. */
@@ -76,9 +69,11 @@ export async function cancelMyReservation(reservationId: string): Promise<{ ok: 
   const user = await requireRole("customer");
   if (!z.uuid().safeParse(reservationId).success) return { ok: false, error: "Permintaan tidak valid." };
   const db = await createClient();
-  const { data, error } = await db.from("reservations").update({ status: "dibatalkan" }).eq("id", reservationId).eq("customer_id", user.id).select("id").maybeSingle();
-  if (error) return { ok: false, error: "Deposit sudah dibayar. Hubungi restoran untuk membatalkan." };
-  if (!data) return { ok: false, error: "Reservasi tidak ditemukan." };
+  // Ownership first (RLS), then close any live Midtrans bill, then cancel (DB blocks cancel while a bill is open).
+  const { data: own } = await db.from("reservations").select("id").eq("id", reservationId).eq("customer_id", user.id).maybeSingle();
+  if (!own) return { ok: false, error: "Reservasi tidak ditemukan." };
   await closeOpenDeposits(reservationId);
+  const { data, error } = await db.from("reservations").update({ status: "dibatalkan" }).eq("id", reservationId).select("id").maybeSingle();
+  if (error || !data) return { ok: false, error: "Deposit sudah dibayar. Hubungi restoran untuk membatalkan." };
   return { ok: true };
 }

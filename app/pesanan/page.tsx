@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { Loading } from "@/components/customer/loading";
 import { StatusMark } from "@/components/customer/order-status";
 import { Button, Stamp, TicketCard } from "@/components/ui";
@@ -56,6 +57,8 @@ export default function PesananPage() {
   return (
     <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-6 pb-6">
       <h1 className="font-display text-title font-bold">Pesanan</h1>
+      {/* RLS limits events to rows this user can see. */}
+      <RealtimeRefresh channel="my-orders" watch={[{ table: "orders" }, { table: "payments" }]} />
       <Suspense fallback={<Loading />}>
         <Orders />
       </Suspense>

@@ -22,7 +22,7 @@ export default async function JelajahPage() {
           Cari restoran atau menu
         </Link>
         {restaurants.length === 0 && (
-          <p className="text-body text-ink-2">Belum ada restoran. Jalankan seed data dulu (npm run seed).</p>
+          <p className="text-body text-ink-2">Belum ada restoran yang terdaftar.</p>
         )}
         {restaurants.map((r) => (
           <TicketCard

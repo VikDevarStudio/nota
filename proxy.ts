@@ -31,6 +31,7 @@ export async function proxy(request: NextRequest) {
   });
 
   const { pathname: path } = request.nextUrl;
+  if (process.env.NODE_ENV === "production" && path.startsWith("/dev")) return new NextResponse(null, { status: 404 });
   const wrongApp = APP === "owner" ? !OWNER_APP_PATHS.test(path) : APP === "customer" && /^\/owner(\/|$)/.test(path);
   if (wrongApp) return NextResponse.redirect(new URL(APP === "owner" ? "/owner/ringkasan" : "/", request.url));
 

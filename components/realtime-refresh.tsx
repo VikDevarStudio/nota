@@ -8,27 +8,48 @@ type Watch = { table: "orders" | "payments" | "notifications" | "reservations"; 
 
 /**
  * Re-renders the current server page when watched rows change (Supabase Realtime, RLS-filtered).
- * Example: <RealtimeRefresh watch={[{ table: "orders", filter: `id=eq.${id}` }, { table: "payments", filter: `order_id=eq.${id}` }]} />
- * Renders nothing. Refreshes are debounced so a burst of changes triggers one refresh.
+ * Realtime drops events while the phone sleeps or the tab is hidden, so it also refreshes on
+ * return (visibility/online/reconnect) and polls every 15s if the channel errors (e.g. free-tier cap).
  */
 export function RealtimeRefresh({ watch, channel }: { watch: Watch[]; channel: string }) {
   const router = useRouter();
   const key = JSON.stringify(watch);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shown = useRef(false);
 
   useEffect(() => {
     const supabase = createClient();
-    const list = JSON.parse(key) as Watch[];
-    const ch = supabase.channel(channel);
-    for (const w of list) {
-      ch.on("postgres_changes", { event: "*", schema: "public", table: w.table, ...(w.filter ? { filter: w.filter } : {}) }, () => {
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => router.refresh(), 300);
-      });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let poll: ReturnType<typeof setInterval> | undefined;
+    let first = true;
+    const refresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => router.refresh(), 300);
+    };
+    // Unique topic: a reused name can hand back a channel that is still closing.
+    const ch = supabase.channel(`${channel}-${crypto.randomUUID()}`);
+    for (const w of JSON.parse(key) as Watch[]) {
+      ch.on("postgres_changes", { event: "*", schema: "public", table: w.table, ...(w.filter ? { filter: w.filter } : {}) }, refresh);
     }
-    ch.subscribe();
+    ch.subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        clearInterval(poll);
+        poll = undefined;
+        if (!first) refresh(); // reconnected: catch up on missed events
+        first = false;
+      } else if ((status === "CHANNEL_ERROR" || status === "TIMED_OUT") && !poll) {
+        poll = setInterval(() => router.refresh(), 15000);
+      }
+    });
+    const onBack = () => document.visibilityState === "visible" && refresh();
+    document.addEventListener("visibilitychange", onBack);
+    window.addEventListener("online", refresh);
+    if (shown.current) refresh(); // page re-shown after Next kept it alive (Activity)
+    shown.current = true;
     return () => {
-      if (timer.current) clearTimeout(timer.current);
+      clearTimeout(timer);
+      clearInterval(poll);
+      document.removeEventListener("visibilitychange", onBack);
+      window.removeEventListener("online", refresh);
       supabase.removeChannel(ch);
     };
   }, [key, channel, router]);

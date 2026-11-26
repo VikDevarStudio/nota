@@ -1,5 +1,6 @@
 import "server-only";
 import { requireRole } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, DiningTable, MenuItem, PaymentSettings } from "./catalog";
 import type { Tables } from "@/lib/database.types";
@@ -22,7 +23,8 @@ export async function getMyRestaurant(): Promise<OwnerRestaurant | null> {
     db.from("categories").select("id, name, sort").eq("restaurant_id", r.id).order("sort"),
     db.from("menu_items").select("id, name, description, price, photo_url, is_available, category_id, sort").eq("restaurant_id", r.id).order("sort"),
     db.from("tables").select("id, number, capacity, active, reservable, qr_token").eq("restaurant_id", r.id).order("number"),
-    db.from("payment_settings").select("online_enabled, qris, transfer, ewallet, bank_name, bank_account, bank_holder, ewallet_number").eq("restaurant_id", r.id).maybeSingle(),
+    // Bank numbers are not readable through RLS grants; r.id is the caller's own restaurant (RLS above).
+    createAdminClient().from("payment_settings").select("online_enabled, qris, transfer, ewallet, bank_name, bank_account, bank_holder, ewallet_number").eq("restaurant_id", r.id).maybeSingle(),
   ]);
   for (const res of [cats, items, tables, pay]) if (res.error) throw new Error(res.error.message);
   return { ...r, categories: cats.data ?? [], items: items.data ?? [], tables: tables.data ?? [], payment: pay.data ?? null };
