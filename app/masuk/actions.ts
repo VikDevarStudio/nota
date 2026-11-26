@@ -3,18 +3,18 @@
 import { z } from "zod";
 import { safeNext } from "@/lib/auth";
 import { afterSignIn } from "@/lib/after-sign-in";
+import { strongPassword } from "@/lib/password";
 import { siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 /**
  * Auth without email links (links open in the mail app's browser and lose the session there):
- * password, 6-digit email code, or Google. Supabase rate-limits sends per address and per project.
+ * password, one-time email code (length set in Supabase), or Google. Supabase rate-limits sends per address and per project.
  */
 export type AuthResult = { ok: true; to?: string } | { ok: false; error: string };
 export type CodeType = "signup" | "email" | "recovery";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Format email belum benar"));
-const password = z.string().min(8, "Kata sandi minimal 8 karakter").max(72);
 
 function friendly(message: string) {
   if (/rate limit|security purposes|too many/i.test(message)) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
@@ -34,16 +34,25 @@ export async function loginPassword(raw: { email: string; password: string; next
   return { ok: true, to: await afterSignIn(raw.next) };
 }
 
-/** Sends a confirmation code. Same answer whether or not the email already exists (no account enumeration). */
-export async function signUp(raw: { fullName: string; email: string; password: string }): Promise<AuthResult> {
-  const p = z.object({ fullName: z.string().trim().min(2, "Nama minimal 2 huruf").max(60), email, password }).safeParse(raw);
+const TAKEN = "Email ini sudah terdaftar. Silakan masuk, lanjut dengan Google, atau pakai Lupa kata sandi.";
+
+/**
+ * Sends a confirmation code. An already-registered email (incl. a Google account) is told so, like most apps:
+ * Supabase returns a user with no identities instead of an error. Trade-off: reveals that the email has an account.
+ */
+export async function signUp(raw: { fullName: string; email: string; password: string; confirm: string }): Promise<AuthResult> {
+  const p = z
+    .object({ fullName: z.string().trim().min(2, "Nama minimal 2 huruf").max(60), email, password: strongPassword, confirm: z.string() })
+    .refine((d) => d.password === d.confirm, "Konfirmasi kata sandi tidak sama")
+    .safeParse(raw);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Data belum lengkap" };
-  const { error } = await (await createClient()).auth.signUp({
+  const { data, error } = await (await createClient()).auth.signUp({
     email: p.data.email,
     password: p.data.password,
     options: { data: { full_name: p.data.fullName } },
   });
-  if (error && !/already registered|already exists/i.test(error.message)) return { ok: false, error: friendly(error.message) };
+  if (error) return { ok: false, error: /already registered|already exists/i.test(error.message) ? TAKEN : friendly(error.message) };
+  if (data.user && data.user.identities?.length === 0) return { ok: false, error: TAKEN };
   return { ok: true };
 }
 
@@ -66,7 +75,7 @@ export async function sendReset(raw: { email: string }): Promise<AuthResult> {
 
 export async function verifyCode(raw: { email: string; token: string; type: CodeType; next?: string }): Promise<AuthResult> {
   const p = z
-    .object({ email, token: z.string().trim().regex(/^\d{6,10}$/, "Kode berupa 6 angka"), type: z.enum(["signup", "email", "recovery"]) })
+    .object({ email, token: z.string().trim().regex(/^\d{6,10}$/, "Kode berupa angka dari email"), type: z.enum(["signup", "email", "recovery"]) })
     .safeParse(raw);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Kode belum benar" };
   const { error } = await (await createClient()).auth.verifyOtp(p.data);
@@ -76,9 +85,10 @@ export async function verifyCode(raw: { email: string; token: string; type: Code
 }
 
 /** After a recovery code: the user is signed in and sets a new password. */
-export async function setNewPassword(raw: { password: string; next?: string }): Promise<AuthResult> {
-  const p = password.safeParse(raw.password);
+export async function setNewPassword(raw: { password: string; confirm: string; next?: string }): Promise<AuthResult> {
+  const p = strongPassword.safeParse(raw.password);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Kata sandi belum valid" };
+  if (raw.password !== raw.confirm) return { ok: false, error: "Konfirmasi kata sandi tidak sama" };
   const { error } = await (await createClient()).auth.updateUser({ password: p.data });
   if (error) return { ok: false, error: friendly(error.message) };
   return { ok: true, to: await afterSignIn(raw.next) };

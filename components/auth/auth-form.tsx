@@ -3,13 +3,14 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { googleUrl, loginPassword, sendCode, sendReset, signUp, verifyCode, type AuthResult, type CodeType } from "@/app/masuk/actions";
+import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { Button, Field } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 
 type Mode = "masuk" | "daftar" | "kode" | "lupa";
 const OFFLINE: AuthResult = { ok: false, error: "Koneksi bermasalah. Cek internet lalu coba lagi." };
 
-/** Sign in / sign up: Google, email + password, or a 6-digit email code. Codes are typed here, so the session stays in this app. */
+/** Sign in / sign up: Google, email + password, or a one-time email code. Codes are typed here, so the session stays in this app. */
 export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?: Mode; defaultNext?: string }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -35,7 +36,7 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     if (verify) return run(() => verifyCode({ ...verify, token: f.token, next }), go);
     if (mode === "masuk") return run(() => loginPassword({ email: f.email, password: f.password, next }), go);
-    if (mode === "daftar") return run(() => signUp({ fullName: f.fullName, email: f.email, password: f.password }), () => setVerify({ type: "signup", email: f.email.trim() }));
+    if (mode === "daftar") return run(() => signUp({ fullName: f.fullName, email: f.email, password: f.password, confirm: f.confirm }), () => setVerify({ type: "signup", email: f.email.trim() }));
     if (mode === "kode") return run(() => sendCode({ email: f.email }), () => setVerify({ type: "email", email: f.email.trim() }));
     return run(() => sendReset({ email: f.email }), () => setVerify({ type: "recovery", email: f.email.trim() }));
   }
@@ -46,10 +47,10 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
         <div className="flex flex-col gap-1">
           <h2 className="font-display text-section font-bold">Masukkan kode</h2>
           <p className="text-body text-ink-2">
-            Kode 6 angka dikirim ke <span className="font-semibold text-ink">{verify.email}</span>. Cek juga folder Spam.
+            Kode verifikasi dikirim ke <span className="font-semibold text-ink">{verify.email}</span>. Cek juga folder Spam.
           </p>
         </div>
-        <Field label="Kode" name="token" inputMode="numeric" autoComplete="one-time-code" maxLength={10} placeholder="123456" required autoFocus error={error ?? undefined} />
+        <Field label="Kode verifikasi" name="token" inputMode="numeric" autoComplete="one-time-code" maxLength={10} placeholder="Kode dari email" required autoFocus error={error ?? undefined} />
         <Button type="submit" fullWidth disabled={pending}>
           {pending ? "Memeriksa…" : "Lanjut"}
         </Button>
@@ -102,20 +103,11 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
 
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         {mode === "lupa" && <p className="text-body text-ink-2">Masukkan email akunmu. Kami kirim kode untuk membuat kata sandi baru.</p>}
-        {mode === "kode" && <p className="text-body text-ink-2">Tanpa kata sandi: kami kirim kode 6 angka ke emailmu.</p>}
+        {mode === "kode" && <p className="text-body text-ink-2">Tanpa kata sandi: kami kirim kode verifikasi ke emailmu.</p>}
         {mode === "daftar" && <Field label="Nama lengkap" name="fullName" autoComplete="name" placeholder="Budi Santoso" maxLength={60} required />}
         <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="nama@email.com" required />
-        {(mode === "masuk" || mode === "daftar") && (
-          <Field
-            label="Kata sandi"
-            name="password"
-            type="password"
-            autoComplete={mode === "daftar" ? "new-password" : "current-password"}
-            minLength={mode === "daftar" ? 8 : undefined}
-            helper={mode === "daftar" ? "Minimal 8 karakter." : undefined}
-            required
-          />
-        )}
+        {mode === "masuk" && <Field label="Kata sandi" name="password" type="password" autoComplete="current-password" required />}
+        {mode === "daftar" && <NewPasswordFields />}
         {error && (
           <p role="alert" className="text-small text-err-tx">
             {error}
