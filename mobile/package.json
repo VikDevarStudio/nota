@@ -48,7 +48,9 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "start:customer": "node -e \"process.env.APP_VARIANT='customer';require('child_process').spawn('npx expo start --clear',{stdio:'inherit',shell:true}).on('exit',c=>process.exit(c))\"",
-    "start:owner": "node -e \"process.env.APP_VARIANT='owner';require('child_process').spawn('npx expo start --clear',{stdio:'inherit',shell:true}).on('exit',c=>process.exit(c))\""
+    "start:owner": "node -e \"process.env.APP_VARIANT='owner';require('child_process').spawn('npx expo start --clear',{stdio:'inherit',shell:true}).on('exit',c=>process.exit(c))\"",
+    "update:customer": "node -e \"process.env.APP_VARIANT='customer';require('child_process').spawn('npx eas-cli@latest update --channel customer --environment preview --auto',{stdio:'inherit',shell:true}).on('exit',c=>process.exit(c))\"",
+    "update:owner": "node -e \"process.env.APP_VARIANT='owner';require('child_process').spawn('npx eas-cli@latest update --channel owner --environment preview --auto',{stdio:'inherit',shell:true}).on('exit',c=>process.exit(c))\""
   },
   "private": true
 }

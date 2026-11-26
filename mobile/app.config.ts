@@ -13,6 +13,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: "./assets/images/icon.png",
   scheme: OWNER ? "notaresto" : "nota",
   userInterfaceStyle: "light",
+  // EAS Update: JS/screen changes ship over the air; runtime bumps with "version" (native changes need a new APK).
+  runtimeVersion: { policy: "appVersion" },
+  updates: { url: "https://u.expo.dev/563cb6dd-284a-4d72-941e-265f4b876839" },
   android: {
     package: OWNER ? "id.nota.resto" : "id.nota.app",
     adaptiveIcon: {
