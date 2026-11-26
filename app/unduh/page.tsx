@@ -10,9 +10,14 @@ export const metadata: Metadata = {
 };
 
 // Where the APKs are hosted is configured per deployment, not in the repo.
+/** A Google Drive share link ("…/file/d/<id>/view") becomes a direct download instead of Drive's preview page. */
+const direct = (u?: string) => {
+  const id = u?.match(/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1];
+  return id ? `https://drive.google.com/uc?export=download&id=${id}` : u;
+};
 const APPS = [
-  { name: "Nota", who: "Untuk pelanggan: pesan, reservasi, dan bayar.", url: process.env.NEXT_PUBLIC_APK_CUSTOMER_URL, owner: false },
-  { name: "Nota Resto", who: "Untuk pemilik restoran: kelola pesanan, menu, dan meja.", url: process.env.NEXT_PUBLIC_APK_OWNER_URL, owner: true },
+  { name: "Nota", who: "Untuk pelanggan: pesan, reservasi, dan bayar.", url: direct(process.env.NEXT_PUBLIC_APK_CUSTOMER_URL), owner: false },
+  { name: "Nota Resto", who: "Untuk pemilik restoran: kelola pesanan, menu, dan meja.", url: direct(process.env.NEXT_PUBLIC_APK_OWNER_URL), owner: true },
 ];
 
 export default function UnduhPage() {
