@@ -28,5 +28,5 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ["expo-splash-screen", { backgroundColor: "#1F3FB8", image: "./assets/images/splash-icon.png", imageWidth: 96 }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
-  extra: { app: OWNER ? "owner" : "customer", eas: { projectId: process.env.EAS_PROJECT_ID } },
+  extra: { app: OWNER ? "owner" : "customer", eas: { projectId: "563cb6dd-284a-4d72-941e-265f4b876839" } },
 });
