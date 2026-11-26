@@ -6,6 +6,7 @@ const OWNER = process.env.APP_VARIANT === "owner";
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: OWNER ? "Nota Resto" : "Nota",
+  owner: "vik_dev",
   slug: "nota", // one EAS project builds both variants (package/name/scheme differ)
   version: "1.0.0",
   orientation: "portrait",
