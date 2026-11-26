@@ -83,14 +83,11 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
                 setDate(d.date);
                 setTime(null);
               }}
-              className={`h-16 w-16 flex-col gap-1 px-0 ${d.closed ? "bg-line! text-ink-3! shadow-none!" : ""}`}
+              className={`h-16 w-16 flex-col px-0 ${d.closed ? "gap-0.5 bg-line! text-ink-3! shadow-none!" : "gap-1"}`}
             >
-              <span className="text-caption tabular">{d.label}</span>
-              {d.closed ? (
-                <span className="text-caption font-semibold">Tutup</span>
-              ) : (
-                <span className="font-display text-section font-semibold leading-none">{d.num}</span>
-              )}
+              <span className="text-caption leading-none tabular">{d.label}</span>
+              <span className="font-display text-section font-semibold leading-none">{d.num}</span>
+              {d.closed && <span className="text-[0.625rem] font-semibold leading-none">Tutup</span>}
             </Chip>
           ))}
         </div>
