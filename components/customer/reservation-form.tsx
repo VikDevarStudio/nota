@@ -81,8 +81,12 @@ function Form({ restaurantId, hours }: { restaurantId: string; hours: OpeningHou
     setError(null);
     start(async () => {
       const res = await createReservation({ restaurantId, date, time, partySize: party, note: note.trim() || undefined });
-      if (res.ok) router.push(`/reservasi/${res.id}`);
-      else setError(res.error);
+      if (!res.ok) return setError(res.error);
+      // Next keeps this page's state for back-navigation; start blank next visit.
+      setTime(null);
+      setNote("");
+      setParty(2);
+      router.push(`/reservasi/${res.id}`);
     });
   }
 
