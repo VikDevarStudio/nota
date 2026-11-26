@@ -6,6 +6,6 @@ export default defineConfig({
   test: {
     include: ["**/*.test.ts"],
     // supabase/tests/db.test.mjs is a standalone PGlite script: npm run test:db
-    exclude: ["node_modules/**", ".next/**", "supabase/**"],
+    exclude: ["node_modules/**", ".next/**", "supabase/**", "mobile/**"],
   },
 });

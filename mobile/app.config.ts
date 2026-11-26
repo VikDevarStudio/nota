@@ -1,0 +1,32 @@
+import type { ConfigContext, ExpoConfig } from "expo/config";
+
+// One codebase, two apps: APP_VARIANT=customer (default) → "Nota", APP_VARIANT=owner → "Nota Resto".
+const OWNER = process.env.APP_VARIANT === "owner";
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: OWNER ? "Nota Resto" : "Nota",
+  slug: OWNER ? "nota-resto" : "nota",
+  version: "1.0.0",
+  orientation: "portrait",
+  icon: "./assets/images/icon.png",
+  scheme: OWNER ? "notaresto" : "nota",
+  userInterfaceStyle: "light",
+  android: {
+    package: OWNER ? "id.nota.resto" : "id.nota.app",
+    adaptiveIcon: {
+      backgroundColor: "#1F3FB8",
+      foregroundImage: "./assets/images/android-icon-foreground.png",
+      monochromeImage: "./assets/images/android-icon-monochrome.png",
+    },
+    predictiveBackGestureEnabled: false,
+  },
+  ios: { bundleIdentifier: OWNER ? "id.nota.resto" : "id.nota.app" },
+  plugins: [
+    "expo-router",
+    "expo-sqlite",
+    ["expo-splash-screen", { backgroundColor: "#1F3FB8", image: "./assets/images/splash-icon.png", imageWidth: 96 }],
+  ],
+  experiments: { typedRoutes: true, reactCompiler: true },
+  extra: { app: OWNER ? "owner" : "customer" },
+});
