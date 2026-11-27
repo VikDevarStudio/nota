@@ -25,6 +25,14 @@ export default function SyaratPage() {
         <li>Reservasi yang depositnya belum dibayar dalam 15 menit dibatalkan otomatis.</li>
         <li>Selama proyek ini, semua pembayaran berjalan di mode uji Midtrans dan tidak menarik uang sungguhan.</li>
       </ul>
+      <h2>Biaya</h2>
+      <ul>
+        <li>Gratis untuk pelanggan: tidak ada biaya layanan; harga yang dibayar sama dengan harga menu.</li>
+        <li>
+          Pemilik restoran: langganan Rp 249.000 per outlet per 30 hari, dengan masa coba gratis 7 hari. Tidak diperpanjang otomatis; pemilik membayar sendiri
+          tiap periode. Jika masa aktif habis, restoran berhenti menerima pesanan dan reservasi baru sampai diperpanjang.
+        </li>
+      </ul>
       <h2>Pembatalan</h2>
       <p>
         Lihat <Link href="/legal/refund">Kebijakan Refund</Link>.

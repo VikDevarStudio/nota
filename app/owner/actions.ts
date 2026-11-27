@@ -40,6 +40,7 @@ async function requireRestaurant() {
 }
 
 function dbError(message: string) {
+  if (/Langganan berakhir/.test(message)) return "Langganan berakhir. Perpanjang dulu di Pengaturan → Langganan untuk membuka restoran.";
   if (/duplicate key|unique/i.test(message)) return "Data sudah ada (nama atau nomor sama).";
   if (/row-level security|permission/i.test(message)) return "Kamu tidak punya akses untuk mengubah ini.";
   return "Gagal menyimpan. Coba lagi.";

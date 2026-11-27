@@ -8,7 +8,7 @@ import { PaymentError, closeOpenDeposits, startDepositPayment, syncPayment, type
 
 type Fail = { ok: false; error: string; needLogin?: boolean };
 
-const KNOWN = ["Kamu sudah punya reservasi", "Restoran tutup di jam itu", "Slot penuh, pilih jam lain", "Jam sudah lewat", "Tanggal reservasi maksimal 30 hari ke depan", "Jumlah orang 1 sampai 20", "Restoran tidak ditemukan"];
+const KNOWN = ["Restoran ini sedang tidak menerima pesanan", "Kamu sudah punya reservasi", "Restoran tutup di jam itu", "Slot penuh, pilih jam lain", "Jam sudah lewat", "Tanggal reservasi maksimal 30 hari ke depan", "Jumlah orang 1 sampai 20", "Restoran tidak ditemukan"];
 
 const createInput = z.object({
   restaurantId: z.uuid(),

@@ -25,6 +25,13 @@ async function Settings() {
         <CaretRight size={20} className="shrink-0 text-ink-2" />
       </Link>
       <OpenToggle isOpen={r.is_open} />
+      <Link href="/owner/langganan" className={`press ${rowCls}`}>
+        <span className="min-w-0 flex-1">
+          <span className="block font-sans text-body font-semibold text-ink">Langganan Nota</span>
+          <span className="block truncate font-sans text-small text-ink-2">Rp 249.000 per 30 hari · masa aktif dan tagihan</span>
+        </span>
+        <CaretRight size={20} className="shrink-0 text-ink-2" />
+      </Link>
       <Link href="/owner/pengaturan/pembayaran" className={`press ${rowCls}`}>
         <span className="min-w-0 flex-1">
           <span className="block font-sans text-body font-semibold text-ink">Metode pembayaran</span>

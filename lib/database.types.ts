@@ -99,17 +99,17 @@ export type Database = {
       payments: {
         Row: {
           amount: number; created_at: string; expires_at: string | null; gateway_ref: string | null; id: string; method: PaymentMethod;
-          order_id: string | null; paid_at: string | null; reservation_id: string | null; status: PaymentStatus;
+          order_id: string | null; paid_at: string | null; reservation_id: string | null; subscription_restaurant_id: string | null; status: PaymentStatus;
           redirect_url: string | null; gateway_status: string | null;
         };
         Insert: {
           amount: number; created_at?: string; expires_at?: string | null; gateway_ref?: string | null; id?: string; method: PaymentMethod;
-          order_id?: string | null; paid_at?: string | null; reservation_id?: string | null; status?: PaymentStatus;
+          order_id?: string | null; paid_at?: string | null; reservation_id?: string | null; subscription_restaurant_id?: string | null; status?: PaymentStatus;
           redirect_url?: string | null; gateway_status?: string | null;
         };
         Update: {
           amount?: number; created_at?: string; expires_at?: string | null; gateway_ref?: string | null; id?: string; method?: PaymentMethod;
-          order_id?: string | null; paid_at?: string | null; reservation_id?: string | null; status?: PaymentStatus;
+          order_id?: string | null; paid_at?: string | null; reservation_id?: string | null; subscription_restaurant_id?: string | null; status?: PaymentStatus;
           redirect_url?: string | null; gateway_status?: string | null;
         };
         Relationships: [
@@ -143,15 +143,15 @@ export type Database = {
         ];
       };
       restaurants: {
-        Row: {
+        Row: { trial_ends_at: string; paid_until: string | null;
           address: string | null; created_at: string; cuisine: string | null; id: string; is_open: boolean; name: string; opening_hours: Json;
           order_prefix: string; order_seq: number; owner_id: string; photo_url: string | null; reservation_seq: number; setup_step: number; slug: string;
         };
-        Insert: {
+        Insert: { trial_ends_at?: string; paid_until?: string | null;
           address?: string | null; created_at?: string; cuisine?: string | null; id?: string; is_open?: boolean; name: string; opening_hours?: Json;
           order_prefix?: string; order_seq?: number; owner_id: string; photo_url?: string | null; reservation_seq?: number; setup_step?: number; slug: string;
         };
-        Update: {
+        Update: { trial_ends_at?: string; paid_until?: string | null;
           address?: string | null; created_at?: string; cuisine?: string | null; id?: string; is_open?: boolean; name?: string; opening_hours?: Json;
           order_prefix?: string; order_seq?: number; owner_id?: string; photo_url?: string | null; reservation_seq?: number; setup_step?: number; slug?: string;
         };

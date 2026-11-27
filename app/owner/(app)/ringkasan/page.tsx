@@ -9,6 +9,7 @@ import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { IconButton, Panel } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { getDashboard } from "@/lib/data/dashboard";
+import { getMySubscription } from "@/lib/data/subscription";
 import { formatRupiah } from "@/lib/format";
 import { unreadCount } from "@/lib/data/notifications";
 import { listRestaurantOrders } from "@/lib/data/orders";
@@ -17,12 +18,13 @@ import { getMyRestaurant } from "@/lib/data/owner";
 export const metadata: Metadata = { title: "Ringkasan" };
 
 async function Summary() {
-  const [user, r, unread, active, dash] = await Promise.all([
+  const [user, r, unread, active, dash, sub] = await Promise.all([
     getCurrentUser(),
     getMyRestaurant(),
     unreadCount("owner"),
     listRestaurantOrders({ status: "aktif" }),
     getDashboard(),
+    getMySubscription(),
   ]);
   if (!r) redirect("/owner/setup");
   const count = (s: string) => active.filter((o) => o.status === s).length;
@@ -42,6 +44,17 @@ async function Summary() {
           {unread > 0 && <span aria-hidden="true" className="absolute top-2.5 right-2.5 size-2 rounded-full bg-cobalt ring-2 ring-white" />}
         </IconButton>
       </div>
+      {sub && (sub.state === "berakhir" || sub.daysLeft <= 3) && (
+        <Link href="/owner/langganan" className={`press flex items-center gap-3 rounded-panel p-4 ${sub.state === "berakhir" ? "bg-err-tint" : "bg-hl-tint"}`}>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="font-sans text-body font-semibold text-ink">{sub.state === "berakhir" ? "Langganan berakhir" : sub.state === "trial" ? "Masa coba hampir habis" : "Langganan hampir habis"}</span>
+            <span className={`font-sans text-small ${sub.state === "berakhir" ? "text-err-tx" : "text-warn-tx"}`}>
+              {sub.state === "berakhir" ? "Restoran tidak menerima pesanan. Perpanjang Rp 249.000." : `Sisa ${sub.daysLeft} hari. Perpanjang Rp 249.000 agar tetap menerima pesanan.`}
+            </span>
+          </span>
+          <CaretRight size={20} className="shrink-0 text-ink-2" />
+        </Link>
+      )}
       {r.setup_step < 3 && (
         <Link href="/owner/setup" className="press flex items-center gap-3 rounded-panel bg-hl-tint p-4">
           <span className="flex min-w-0 flex-1 flex-col gap-1">

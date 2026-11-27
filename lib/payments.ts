@@ -229,3 +229,54 @@ export async function closeOpenDeposits(reservationId: string): Promise<void> {
     }
   }
 }
+
+/** Owner subscription price per 30 days (business case: Rp249 rb / outlet / month). */
+export const SUBSCRIPTION_PRICE = 249_000;
+
+/**
+ * Owner pays the next 30 days of Nota for their outlet (any platform method; not the outlet's own settings).
+ * One open bill at a time; reusing the flow of deposits. The DB trigger extends paid_until when it settles.
+ */
+export async function startSubscriptionPayment(params: {
+  ownerId: string;
+  method: PaymentMethod;
+  ownerEmail: string | null;
+  ownerName: string | null;
+  siteUrl: string;
+}): Promise<Payment> {
+  const db = createAdminClient();
+  const { data: r } = await db.from("restaurants").select("id, name").eq("owner_id", params.ownerId).maybeSingle();
+  if (!r) throw new PaymentError("Lengkapi profil restoran dulu.");
+
+  const { data: bills } = await db.from("payments").select("id, status").eq("subscription_restaurant_id", r.id).eq("status", "belum_bayar");
+  for (const b of bills ?? []) {
+    const synced = await syncPayment(b.id, db); // it may have been paid seconds ago
+    if (synced?.status === "lunas") return synced;
+    if (synced?.status !== "belum_bayar") continue;
+    await expireTransaction(b.id);
+    await db.from("payments").update({ status: "kedaluwarsa", gateway_status: "closed_by_retry" }).eq("id", b.id);
+  }
+
+  const expiresAt = new Date(Date.now() + PAYMENT_TTL_MINUTES * 60_000).toISOString();
+  const { data: payment, error } = await db
+    .from("payments")
+    .insert({ subscription_restaurant_id: r.id, method: params.method, amount: SUBSCRIPTION_PRICE, status: "belum_bayar", expires_at: expiresAt })
+    .select("*")
+    .single();
+  if (error || !payment) throw new Error(error?.message ?? "Gagal membuat tagihan langganan");
+  try {
+    const snap = await createSnapTransaction({
+      midtransOrderId: payment.id,
+      amount: SUBSCRIPTION_PRICE,
+      method: params.method,
+      items: [{ id: "langganan", name: `Langganan Nota 30 hari · ${r.name}`, price: SUBSCRIPTION_PRICE, quantity: 1 }],
+      customer: { email: params.ownerEmail, name: params.ownerName },
+      finishUrl: `${params.siteUrl}/owner/langganan`,
+    });
+    const { data: updated } = await db.from("payments").update({ gateway_ref: snap.token, redirect_url: snap.redirect_url, gateway_status: "created" }).eq("id", payment.id).select("*").single();
+    return updated ?? payment;
+  } catch (e) {
+    await db.from("payments").delete().eq("id", payment.id);
+    throw e instanceof PaymentError ? e : new PaymentError("Midtrans belum bisa membuat tagihan. Coba lagi sebentar.");
+  }
+}

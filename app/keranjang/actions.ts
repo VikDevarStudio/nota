@@ -18,7 +18,7 @@ const input = z.object({
 });
 
 // Messages raised by create_order() are already user-facing Indonesian.
-const KNOWN = ["Restoran sedang tutup", "Meja tidak tersedia", "Keranjang kosong", "Ada menu yang habis atau tidak dikenal", "Jam ambil sudah lewat", "Jumlah tidak valid", "Restoran tidak ditemukan"];
+const KNOWN = ["Restoran ini sedang tidak menerima pesanan", "Terlalu banyak pesanan dalam waktu singkat. Tunggu beberapa menit.", "Restoran sedang tutup", "Meja tidak tersedia", "Keranjang kosong", "Ada menu yang habis atau tidak dikenal", "Jam ambil sudah lewat", "Jumlah tidak valid", "Restoran tidak ditemukan"];
 
 /** FR-08: create the order. Totals are computed by the database, never taken from the client. */
 export async function placeOrder(raw: z.input<typeof input>): Promise<PlaceOrderResult> {

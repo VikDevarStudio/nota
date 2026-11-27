@@ -191,3 +191,17 @@ await q(`delete from auth.users where id=$1`, [gone]);
 ok("deleting an account keeps the order, anonymised", (await q(`select customer_id from orders where id=$1`, [goneOrder.id])).rows[0]?.customer_id === null);
 await as(cust, () => q(`update profiles set terms_accepted_at = now() where id=$1`, [cust]));
 ok("terms acceptance is recorded", (await q(`select terms_accepted_at from profiles where id=$1`, [cust])).rows[0].terms_accepted_at !== null);
+
+// ── owner subscription (migration 17) ──
+ok("new outlet gets a 7-day trial", (await q(`select trial_ends_at > now() + interval '6 days' and trial_ends_at <= now() + interval '7 days 1 minute' as ok from restaurants where id=$1`, [rid])).rows[0].ok);
+await q(`update restaurants set trial_ends_at = now() - interval '1 day', paid_until = null, is_open = true where id=$1`, [rid]);
+await expectErr("expired outlet can't take orders", () => as(cust, () => q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])));
+await q(`update restaurants set is_open = false where id=$1`, [rid]);
+await expectErr("owner can't reopen an expired outlet", () => as(owner, () => q(`update restaurants set is_open = true where id=$1`, [rid])));
+await expectErr("owner can't extend paid_until directly", () => as(owner, () => q(`update restaurants set paid_until = now() + interval '1 year' where id=$1`, [rid])));
+await q(`insert into payments (subscription_restaurant_id, method, status, amount) values ($1,'qris','lunas',249000)`, [rid]);
+ok("paid subscription grants 30 days", (await q(`select paid_until > now() + interval '29 days' as ok from restaurants where id=$1`, [rid])).rows[0].ok);
+ok("owner sees own subscription bill", (await as(owner, () => q(`select id from payments where subscription_restaurant_id=$1`, [rid]))).rows.length === 1);
+ok("customer can't see subscription bills", (await as(cust, () => q(`select id from payments where subscription_restaurant_id is not null`))).rows.length === 0);
+await as(owner, () => q(`update restaurants set is_open = true where id=$1`, [rid]));
+ok("active outlet can reopen and take orders again", !!(await as(cust, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0])));

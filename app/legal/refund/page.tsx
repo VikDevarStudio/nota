@@ -18,6 +18,11 @@ export default function RefundPage() {
         <li>Reservasi yang belum dibayar bisa dibatalkan kapan saja. Setelah deposit dibayar, pembatalan dan pengembalian dana diatur oleh restoran.</li>
         <li>Jika restoran membatalkan reservasimu, deposit dikembalikan penuh.</li>
       </ul>
+      <h2>Langganan pemilik restoran</h2>
+      <p>
+        Pembayaran langganan tidak dapat dikembalikan untuk periode yang sudah berjalan. Jika terjadi tagihan ganda karena kesalahan sistem, hubungi kami untuk
+        pengembalian.
+      </p>
       <h2>Mode uji</h2>
       <p>Selama proyek ini, pembayaran berjalan di mode sandbox Midtrans sehingga tidak ada dana sungguhan yang perlu dikembalikan.</p>
     </LegalPage>
