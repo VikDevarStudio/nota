@@ -1,4 +1,3 @@
-// Shared URLs (/pesanan, /reservasi, /) also exist in the (owner) group, so hrefs to them carry the (customer) group.
 import { Stack } from "expo-router";
 import { C, F } from "@/theme";
 

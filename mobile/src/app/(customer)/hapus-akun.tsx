@@ -1,9 +1,9 @@
-import * as WebBrowser from "expo-web-browser";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
 import { Button, Field } from "@/components/nota/ui";
 import { Screen, TextButton } from "@/features/customer/ui";
-import { API_URL, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { C, T } from "@/theme";
 
@@ -28,7 +28,7 @@ export default function HapusAkun() {
       <Text style={[T.body, { color: C.ink2 }]}>
         Akun dan profilmu dihapus. Riwayat pesanan tetap tersimpan di restoran tanpa namamu. Tidak bisa dibatalkan. Selesaikan atau batalkan dulu pesanan dan reservasi yang masih berjalan.
       </Text>
-      <TextButton title="Baca info lengkap" onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/legal/hapus-akun`)} />
+      <TextButton title="Baca info lengkap" onPress={() => router.push("/legal/hapus-akun")} />
       <Field label="Ketik HAPUS untuk konfirmasi" value={confirmText} onChangeText={setConfirmText} autoCapitalize="characters" autoComplete="off" autoCorrect={false} error={error} />
       <Button title={pending ? "Menghapus…" : "Hapus akun saya permanen"} variant="destructive" loading={pending} disabled={confirmText.trim().toUpperCase() !== "HAPUS"} onPress={submit} />
     </Screen>

@@ -1,10 +1,8 @@
 import { ExportDataButton } from "@/components/nota/export-data";
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { Text, View } from "react-native";
 import { ProfileForm } from "@/components/nota/profile-form";
 import { Button, Card } from "@/components/nota/ui";
-import { API_URL } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { OpenToggle } from "@/features/owner/forms";
@@ -30,6 +28,8 @@ export default function Pengaturan() {
       </List>
       <OpenToggle key={String(r.is_open)} restaurant={r} onChanged={reload} />
       <List>
+        <NavRow title="Langganan Nota" subtitle="Rp 249.000 per 30 hari" onPress={() => router.push("/owner/langganan")} />
+        <Sep />
         <NavRow title="Metode pembayaran" subtitle="QRIS, transfer bank, e-wallet" onPress={() => router.push("/owner/pengaturan/pembayaran")} />
         <Sep />
         <NavRow title="Reservasi" onPress={() => router.push("/owner/reservasi")} />
@@ -49,7 +49,7 @@ export default function Pengaturan() {
         {LEGAL.map(([slug, label], i) => (
           <View key={slug}>
             {i > 0 && <Sep />}
-            <NavRow title={label} onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/legal/${slug}`)} />
+            <NavRow title={label} onPress={() => router.push(`/legal/${slug}`)} />
           </View>
         ))}
       </List>

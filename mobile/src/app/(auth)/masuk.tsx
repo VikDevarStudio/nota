@@ -1,10 +1,10 @@
-import * as WebBrowser from "expo-web-browser";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Brand } from "@/components/nota/brand";
 import { PasswordFields } from "@/components/nota/password-fields";
 import { Button, ErrorText, Field, Page } from "@/components/nota/ui";
-import { API_URL, APP } from "@/lib/api";
+import { APP } from "@/lib/api";
 import { friendly, normEmail, signInWithGoogle, strong, TAKEN, validEmail } from "@/lib/auth";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
@@ -152,11 +152,11 @@ export default function Masuk() {
 
       <Text style={[T.caption, { textAlign: "center" }]}>
         Dengan melanjutkan, kamu setuju dengan{" "}
-        <Text style={{ textDecorationLine: "underline" }} onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/legal/syarat`)}>
+        <Text style={{ textDecorationLine: "underline" }} onPress={() => router.push("/legal/syarat")}>
           Syarat Layanan
         </Text>{" "}
         dan{" "}
-        <Text style={{ textDecorationLine: "underline" }} onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/legal/privasi`)}>
+        <Text style={{ textDecorationLine: "underline" }} onPress={() => router.push("/legal/privasi")}>
           Kebijakan Privasi
         </Text>
         .

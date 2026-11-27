@@ -11,7 +11,11 @@ export function ExportDataButton() {
     const r = await api<{ data: unknown }>("exportData", {});
     setBusy(false);
     if (!r.ok) return Alert.alert("Gagal", r.error);
-    await Share.share({ title: "Data Nota saya", message: JSON.stringify(r.data, null, 2) });
+    try {
+      await Share.share({ title: "Data Nota saya", message: JSON.stringify(r.data, null, 2) });
+    } catch {
+      Alert.alert("Gagal", "Data tidak bisa dibagikan. Coba lagi.");
+    }
   }
   return <Button title={busy ? "Menyiapkan…" : "Unduh data saya"} variant="secondary" loading={busy} onPress={run} />;
 }

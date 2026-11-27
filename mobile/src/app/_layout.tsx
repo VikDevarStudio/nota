@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { APP } from "@/lib/api";
 import { SessionProvider, useSession } from "@/lib/session";
-import { C } from "@/theme";
+import { C, F } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,6 +29,18 @@ function RootNavigator() {
       {/* First = fallback when a protected screen disappears (sign in/out); it redirects. */}
       <Stack.Screen name="index" />
       <Stack.Screen name="auth" />
+      <Stack.Screen
+        name="legal/[slug]"
+        options={{
+          headerShown: true,
+          title: "",
+          headerBackButtonDisplayMode: "minimal",
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: C.paper },
+          headerTintColor: C.ink,
+          headerTitleStyle: { fontFamily: F.displaySemi, fontSize: 17, color: C.ink },
+        }}
+      />
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type TextInputProps, type ViewStyle } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type TextInputProps, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { C, F, R, S, T } from "@/theme";
 
@@ -96,6 +96,15 @@ export function Pill({ children, tone = "neutral" }: { children: string; tone?: 
   );
 }
 
+/** Shrinks its content above the keyboard so focused inputs and pinned footers stay visible. */
+export function Keyboard({ children }: { children: ReactNode }) {
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
 /** Scrolling page on paper background with safe-area top padding (tabs handle the bottom). */
 export function Page({ children, scroll = true, title, edges = ["top"] }: { children: ReactNode; scroll?: boolean; title?: string; edges?: ("top" | "bottom")[] }) {
   const inner = (
@@ -106,13 +115,15 @@ export function Page({ children, scroll = true, title, edges = ["top"] }: { chil
   );
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: C.paper }}>
-      {scroll ? (
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
-          {inner}
-        </ScrollView>
-      ) : (
-        <View style={{ flex: 1, padding: 16, gap: 16 }}>{inner}</View>
-      )}
+      <Keyboard>
+        {scroll ? (
+          <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+            {inner}
+          </ScrollView>
+        ) : (
+          <View style={{ flex: 1, padding: 16, gap: 16 }}>{inner}</View>
+        )}
+      </Keyboard>
     </SafeAreaView>
   );
 }

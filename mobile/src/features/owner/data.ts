@@ -25,7 +25,7 @@ export type Person = { full_name: string | null; username: string | null } | nul
 export type Order = {
   id: string;
   code: string;
-  type: "dine_in" | "takeaway";
+  type: "dine_in" | "bawa_pulang";
   status: OrderStatus;
   total: number;
   discount: number;
@@ -64,14 +64,17 @@ export const jakartaDate = (d = new Date()) => new Intl.DateTimeFormat("en-CA", 
 
 /** Same wording as web dbError(). */
 export function dbError(message: string) {
+  if (/Langganan berakhir/.test(message)) return "Langganan berakhir. Perpanjang dulu di Pengaturan → Langganan untuk membuka restoran.";
   if (/duplicate key|unique/i.test(message)) return "Data sudah ada (nama atau nomor sama).";
   if (/row-level security|permission/i.test(message)) return "Kamu tidak punya akses untuk mengubah ini.";
   return "Gagal menyimpan. Coba lagi.";
 }
 
-/** Mirrors web bumpSetup: setup_step only moves forward. */
-export async function bumpSetup(r: Pick<Restaurant, "id" | "setup_step">, reached: number) {
-  if (reached > r.setup_step) await supabase.from("restaurants").update({ setup_step: reached }).eq("id", r.id);
+/** Mirrors web bumpSetup: setup_step only moves forward. Returns an error message or null. */
+export async function bumpSetup(r: Pick<Restaurant, "id" | "setup_step">, reached: number): Promise<string | null> {
+  if (reached <= r.setup_step) return null;
+  const { error } = await supabase.from("restaurants").update({ setup_step: reached }).eq("id", r.id);
+  return error ? dbError(error.message) : null;
 }
 
 type Watch = { table: string; filter?: string };
@@ -83,13 +86,17 @@ export function useLive<T>(load: () => Promise<T>, watch: Watch[] = []) {
   const [refreshing, setRefreshing] = useState(false);
   const loadRef = useRef(load);
   loadRef.current = load;
+  const reqId = useRef(0);
 
   const refresh = useCallback(async () => {
+    const id = ++reqId.current; // ignore responses that finish after a newer request (e.g. a filter change)
     try {
-      setData(await loadRef.current());
+      const next = await loadRef.current();
+      if (id !== reqId.current) return;
+      setData(next);
       setError(null);
     } catch {
-      setError("Gagal memuat. Tarik ke bawah untuk coba lagi.");
+      if (id === reqId.current) setError("Gagal memuat. Tarik ke bawah untuk coba lagi.");
     }
   }, []);
   const pull = useCallback(async () => {

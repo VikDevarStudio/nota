@@ -5,6 +5,7 @@ import { Button, Empty, ErrorText, Field, Loading } from "@/components/nota/ui";
 import { DAY, DEPOSIT, dayKey, jakartaNow, must, useLive, type OpeningHours } from "@/features/customer/data";
 import { PickerSheet, Screen, Stepper } from "@/features/customer/ui";
 import { api } from "@/lib/api";
+import { useSession } from "@/lib/session";
 import { formatRupiah } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { C, F, R, S, T } from "@/theme";
@@ -57,14 +58,16 @@ function Form({ restaurant }: { restaurant: Resto }) {
   const [full, setFull] = useState<string[]>([]);
   const [mine, setMine] = useState<Mine | null>(null);
   const [tick, setTick] = useState(0);
+  const uid = useSession().session!.user.id;
 
   useEffect(() => {
     let live = true;
-    // RLS: a customer only sees their own reservations. One active per day per restaurant (DB enforces).
+    // Filter by customer: an owner account also sees its restaurant's reservations via RLS. One active per day per restaurant (DB enforces).
     supabase
       .from("reservations")
       .select("id, code, time, payments(status)")
       .eq("restaurant_id", restaurant.id)
+      .eq("customer_id", uid)
       .eq("date", date)
       .in("status", ["menunggu", "dikonfirmasi"])
       .limit(1)
@@ -79,7 +82,7 @@ function Form({ restaurant }: { restaurant: Resto }) {
     return () => {
       live = false;
     };
-  }, [restaurant.id, date, party, tick]);
+  }, [restaurant.id, uid, date, party, tick]);
 
   const day = days.find((d) => d.date === date)!;
   const slots: string[] = [];

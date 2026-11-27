@@ -147,14 +147,19 @@ export function ItemForm({
   const [photo, setPhoto] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [createdId, setCreatedId] = useState<string | undefined>(); // row inserted before a failed photo upload
 
   async function save() {
     setBusy(true);
     setError(null);
-    const r = await A.saveMenuItem(restaurant, { id: item?.id, name, description: desc, price, category_id: categoryId, is_available: available, photo });
+    const r = await A.saveMenuItem(restaurant, { id: item?.id ?? createdId, name, description: desc, price, category_id: categoryId, is_available: available, photo });
     setBusy(false);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) {
+      if (r.id) setCreatedId(r.id);
+      return setError(r.error);
+    }
     if (quick) {
+      setCreatedId(undefined);
       setName("");
       setPrice("");
       setPhoto(null);

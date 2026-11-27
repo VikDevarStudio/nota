@@ -3,7 +3,8 @@ import { bumpSetup, dbError, type Restaurant } from "./data";
 import { uploadPhoto } from "./photo";
 
 /** Owner writes straight to Supabase with the owner's JWT (RLS + column grants), mirroring app/owner/actions.ts. */
-export type Result = { ok: true; id?: string } | { ok: false; error: string };
+/** On failure `id` is set when a row was already created (retry must update it, not insert again). */
+export type Result = { ok: true; id?: string } | { ok: false; error: string; id?: string };
 const fail = (error: string): Result => ({ ok: false, error });
 
 export const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
@@ -16,8 +17,8 @@ async function withPhoto(restaurantId: string, uri: string | null, table: "resta
   if (!uri) return null;
   try {
     const url = await uploadPhoto(restaurantId, uri);
-    await supabase.from(table).update({ photo_url: url }).eq("id", id);
-    return null;
+    const { error } = await supabase.from(table).update({ photo_url: url }).eq("id", id);
+    return error ? fail(dbError(error.message)) : null;
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Foto gagal diunggah.");
   }
@@ -44,6 +45,12 @@ export async function saveRestaurant(
   };
 
   let id = current?.id;
+  if (!id) {
+    // A previous attempt may have inserted the row and then failed on the photo; owner_id is unique, so update that one.
+    const { data, error } = await supabase.from("restaurants").select("id").eq("owner_id", ownerId).maybeSingle();
+    if (error) return fail("Koneksi bermasalah. Coba lagi.");
+    id = (data?.id as string | undefined) ?? undefined;
+  }
   if (id) {
     const { error } = await supabase.from("restaurants").update(fields).eq("id", id);
     if (error) return fail(dbError(error.message));
@@ -66,8 +73,8 @@ export async function saveRestaurant(
   }
   const photoErr = await withPhoto(id, f.photo, "restaurants", id);
   if (photoErr) return photoErr;
-  if (current) await bumpSetup(current, 1);
-  return { ok: true, id };
+  const stepErr = current ? await bumpSetup(current, 1) : null;
+  return stepErr ? fail(stepErr) : { ok: true, id };
 }
 
 export async function setRestaurantOpen(id: string, isOpen: boolean): Promise<Result> {
@@ -128,9 +135,9 @@ export async function saveMenuItem(
     id = data.id as string;
   }
   const photoErr = await withPhoto(r.id, f.photo, "menu_items", id);
-  if (photoErr) return photoErr;
-  await bumpSetup(r, 2);
-  return { ok: true, id };
+  if (photoErr) return { ...photoErr, id };
+  const stepErr = await bumpSetup(r, 2);
+  return stepErr ? { ok: false, error: stepErr, id } : { ok: true, id };
 }
 
 export async function setMenuItemAvailable(id: string, available: boolean): Promise<Result> {
@@ -149,7 +156,7 @@ export async function addTable(r: Pick<Restaurant, "id" | "setup_step">, f: { nu
   if (f.capacity < 1 || f.capacity > 50) return fail("Kapasitas 1–50");
   const { data, error } = await supabase.from("tables").insert({ number, capacity: f.capacity, reservable: f.reservable, restaurant_id: r.id }).select("id").single();
   if (error) return fail(/duplicate|unique/i.test(error.message) ? `Meja ${number} sudah ada.` : dbError(error.message));
-  await bumpSetup(r, 3);
+  await bumpSetup(r, 3); // a failure here is surfaced by "Selesai" in setup/meja, which bumps again
   return { ok: true, id: data.id as string };
 }
 

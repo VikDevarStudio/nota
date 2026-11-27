@@ -39,13 +39,15 @@ const EMPTY: Record<StatusKey, string> = {
 /** FR-05 / FR-14: order list filtered by status and payment state, live. */
 export default function Pesanan() {
   const { r } = useMyRestaurant();
-  const params = useLocalSearchParams<{ status?: string }>();
+  const params = useLocalSearchParams<{ status?: string; t?: string }>();
   const [status, setStatus] = useState<StatusKey>("aktif");
   const [pay, setPay] = useState<PayKey>("semua");
   useEffect(() => {
     const s = STATUS.find(([k]) => k === params.status)?.[0];
-    if (s) setStatus(s);
-  }, [params.status]);
+    if (!s) return;
+    setStatus(s);
+    setPay("semua");
+  }, [params.status, params.t]); // t: Ringkasan sends a fresh value per tap, so the same status still resets the chips
 
   const { data, error, refreshing, pull, refresh } = useLive(
     async () => {

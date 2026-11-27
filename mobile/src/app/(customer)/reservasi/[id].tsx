@@ -16,7 +16,7 @@ import {
   type Reservation,
 } from "@/features/customer/data";
 import { openPayment, usePoll } from "@/features/customer/pay";
-import { confirm, MethodList, PaidStamp, ReservationMark, Row, SandboxNote, Screen, Section, TearLine, Ticket, TotalRow, VerifyCard } from "@/features/customer/ui";
+import { confirm, MethodList, PaidStamp, ReservationMark, Row, SandboxNote, Screen, Section, TearLine, TextButton, Ticket, TotalRow, VerifyCard } from "@/features/customer/ui";
 import { api } from "@/lib/api";
 import { formatJam } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
@@ -82,6 +82,7 @@ function DepositPay({ reservationId, amount, methods, onPaid }: { reservationId:
             void check();
           }}
         />
+        <TextButton title="Ganti metode" onPress={() => (setError(null), setVerifying(false))} />
         <SandboxNote />
       </>
     );

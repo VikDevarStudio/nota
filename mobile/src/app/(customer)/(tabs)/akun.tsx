@@ -1,26 +1,24 @@
 import { ExportDataButton } from "@/components/nota/export-data";
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { Pressable, Text, View } from "react-native";
 import { ProfileForm } from "@/components/nota/profile-form";
 import { Button, Card } from "@/components/nota/ui";
 import { Screen } from "@/features/customer/ui";
-import { API_URL } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { C, R, S, T } from "@/theme";
 
-const LEGAL: [string, string][] = [
+const LEGAL = [
   ["/legal/privasi", "Kebijakan Privasi"],
   ["/legal/syarat", "Syarat Layanan"],
   ["/legal/refund", "Kebijakan Refund"],
   ["/legal/cookie", "Kebijakan Cookie"],
-];
+] as const;
 
 export default function Akun() {
   const { session } = useSession();
   const links: [string, string, () => void][] = [
-    ...LEGAL.map(([path, label]) => [path, label, () => WebBrowser.openBrowserAsync(`${API_URL}${path}`)] as [string, string, () => void]),
+    ...LEGAL.map(([path, label]) => [path, label, () => router.push(path)] as [string, string, () => void]),
     ["hapus", "Hapus akun", () => router.push("/hapus-akun")],
   ];
   return (
@@ -37,7 +35,7 @@ export default function Akun() {
         {links.map(([key, label, onPress], i) => (
           <Pressable
             key={key}
-            accessibilityRole={key === "hapus" ? "button" : "link"}
+            accessibilityRole="button"
             onPress={onPress}
             style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 16, justifyContent: "center", borderTopWidth: i ? 1 : 0, borderColor: C.line, backgroundColor: pressed ? C.sheet : C.white })}
           >

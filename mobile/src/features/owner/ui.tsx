@@ -2,7 +2,7 @@ import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import type { ReactNode } from "react";
 import { Pressable, RefreshControl, ScrollView, Switch, Text, View, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Pill, Stamp } from "@/components/nota/ui";
+import { Keyboard, Pill, Stamp } from "@/components/nota/ui";
 import { formatJam } from "@/lib/format";
 import { C, F, R, S, T } from "@/theme";
 import { isPaid, METHOD_LABEL, paidPayment, type OrderStatus, type Payment } from "./data";
@@ -27,26 +27,28 @@ export function OwnerPage({
 }) {
   return (
     <SafeAreaView edges={header ? ["bottom"] : ["top"]} style={{ flex: 1, backgroundColor: C.paper }}>
-      <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.cobalt} colors={[C.cobalt]} /> : undefined}
-      >
-        {(title || right) && (
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-            {title ? (
-              <Text accessibilityRole="header" style={[T.title, { flex: 1 }]}>
-                {title}
-              </Text>
-            ) : (
-              <View />
-            )}
-            {right}
-          </View>
-        )}
-        {children}
-      </ScrollView>
-      {footer && <View style={{ backgroundColor: C.white, padding: 16, gap: 8, borderTopWidth: 1, borderTopColor: C.line }}>{footer}</View>}
+      <Keyboard>
+        <ScrollView
+          contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.cobalt} colors={[C.cobalt]} /> : undefined}
+        >
+          {(title || right) && (
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              {title ? (
+                <Text accessibilityRole="header" style={[T.title, { flex: 1 }]}>
+                  {title}
+                </Text>
+              ) : (
+                <View />
+              )}
+              {right}
+            </View>
+          )}
+          {children}
+        </ScrollView>
+        {footer && <View style={{ backgroundColor: C.white, padding: 16, gap: 8, borderTopWidth: 1, borderTopColor: C.line }}>{footer}</View>}
+      </Keyboard>
     </SafeAreaView>
   );
 }

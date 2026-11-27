@@ -1,7 +1,6 @@
 import { useState } from "react";
-import * as WebBrowser from "expo-web-browser";
+import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-import { API_URL } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { C, T } from "@/theme";
@@ -56,10 +55,10 @@ export function ProfileForm({ submitLabel = "Simpan" }: { submitLabel?: string }
       {firstTime && (
         <View style={{ gap: 8 }}>
           <Check checked={terms} onToggle={() => setTerms((v) => !v)} label="Saya menyetujui Syarat Layanan dan Kebijakan Privasi.">
-            <Text style={[T.small, { color: C.cobalt }]} onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/legal/syarat`)}>
+            <Text style={[T.small, { color: C.cobalt }]} onPress={() => router.push("/legal/syarat")}>
               Baca Syarat
             </Text>
-            <Text style={[T.small, { color: C.cobalt }]} onPress={() => WebBrowser.openBrowserAsync(`${API_URL}/legal/privasi`)}>
+            <Text style={[T.small, { color: C.cobalt }]} onPress={() => router.push("/legal/privasi")}>
               Baca Privasi
             </Text>
           </Check>

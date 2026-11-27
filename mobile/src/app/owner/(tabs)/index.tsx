@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { OpenToggle } from "@/features/owner/forms";
 import { isPaid, jakartaDate, must, useLive, type Payment } from "@/features/owner/data";
 import { useMyRestaurant } from "@/features/owner/restaurant";
+import { useSubscription } from "@/features/owner/subscription";
 import { Icon, NavRow, OwnerPage, SectionTitle } from "@/features/owner/ui";
 import { C, F, R, S, T } from "@/theme";
 
@@ -41,8 +42,9 @@ export default function Ringkasan() {
     },
     [{ table: "orders", filter: `restaurant_id=eq.${r.id}` }, { table: "reservations", filter: `restaurant_id=eq.${r.id}` }, { table: "notifications", filter: `user_id=eq.${session?.user.id}` }],
   );
+  const { data: sub } = useSubscription();
   const baru = data?.counts.baru ?? 0;
-  const goOrders = (status: string) => router.navigate({ pathname: "/owner/pesanan", params: { status } });
+  const goOrders = (status: string) => router.navigate({ pathname: "/owner/pesanan", params: { status, t: String(Date.now()) } });
 
   return (
     <OwnerPage onRefresh={pull} refreshing={refreshing}>
@@ -64,6 +66,23 @@ export default function Ringkasan() {
         </Pressable>
       </View>
       <ErrorText>{error}</ErrorText>
+      {sub && (sub.state === "berakhir" || sub.daysLeft <= 3) && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/owner/langganan")}
+          style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderRadius: R.panel, backgroundColor: sub.state === "berakhir" ? C.errTint : C.hlTint, opacity: pressed ? 0.85 : 1 })}
+        >
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[T.body, { fontFamily: F.sansSemi, color: sub.state === "berakhir" ? C.errTx : C.warnTx }]}>
+              {sub.state === "berakhir" ? "Langganan berakhir" : sub.state === "trial" ? "Masa coba hampir habis" : "Langganan hampir habis"}
+            </Text>
+            <Text style={[T.small, { color: sub.state === "berakhir" ? C.errTx : C.warnTx }]}>
+              {sub.state === "berakhir" ? "Restoran tidak menerima pesanan. Perpanjang Rp 249.000." : `Sisa ${sub.daysLeft} hari. Perpanjang Rp 249.000 agar tetap menerima pesanan.`}
+            </Text>
+          </View>
+          <Icon ios="chevron.right" md="chevron_right" size={18} color={sub.state === "berakhir" ? C.errTx : C.warnTx} />
+        </Pressable>
+      )}
 
       <Card style={{ gap: 12 }}>
         <Pressable accessibilityRole="button" onPress={() => goOrders("baru")} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56 }}>

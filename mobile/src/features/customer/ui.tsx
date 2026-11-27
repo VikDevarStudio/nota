@@ -2,7 +2,7 @@ import * as WebBrowser from "expo-web-browser";
 import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Modal, Pressable, RefreshControl, ScrollView, Text, View, type ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Card, Pill, Stamp } from "@/components/nota/ui";
+import { Card, Keyboard, Pill, Stamp } from "@/components/nota/ui";
 import { formatRupiah } from "@/lib/format";
 import { C, F, R, S, T } from "@/theme";
 import { METHOD_LABEL, SIMULATOR_URL, type OrderStatus, type PayMethod, type ReservationStatus } from "./data";
@@ -29,14 +29,16 @@ export function Screen({
     : undefined;
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: C.paper }}>
-      <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={refresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.cobalt} colors={[C.cobalt]} /> : undefined}
-      >
-        {children}
-      </ScrollView>
-      {footer}
+      <Keyboard>
+        <ScrollView
+          contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 32 }}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={refresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.cobalt} colors={[C.cobalt]} /> : undefined}
+        >
+          {children}
+        </ScrollView>
+        {footer}
+      </Keyboard>
     </SafeAreaView>
   );
 }

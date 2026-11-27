@@ -14,12 +14,13 @@ function iconFor(title: string): [string, string] {
   if (t.includes("pesanan")) return ["receipt", "receipt_long"];
   if (t.includes("pembayaran")) return ["creditcard", "credit_card"];
   if (t.includes("reservasi")) return ["calendar", "calendar_month"];
+  if (t.includes("langganan")) return ["creditcard", "credit_card"];
   return ["bell", "notifications"];
 }
 
-/** Web links ("/owner/pesanan/<id>", "/owner/reservasi", "/owner/meja") match the app routes 1:1. */
+/** Web links ("/owner/pesanan/<id>", "/owner/reservasi", "/owner/meja", "/owner/langganan") match the app routes 1:1. */
 function routeFor(link: string) {
-  return /^\/owner\/(pesanan(\/[0-9a-f-]{36})?|reservasi|meja|menu)$/.test(link) ? link : null;
+  return /^\/owner\/(pesanan(\/[0-9a-f-]{36})?|reservasi|meja|menu|langganan)$/.test(link) ? link : null;
 }
 
 /** FR-11: owner notifications (links starting with /owner); RLS + column grant allow updating only `read`. */

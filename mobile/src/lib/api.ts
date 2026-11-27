@@ -14,15 +14,20 @@ export async function api<T = object>(action: string, body: object): Promise<Api
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) return { ok: false, error: "Masuk dulu." };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20_000);
   try {
     const res = await fetch(`${API_URL}/api/mobile/${action}`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
       body: JSON.stringify(body),
+      signal: ctrl.signal,
     });
     return (await res.json()) as ApiResult<T>;
   } catch {
     return { ok: false, error: "Koneksi bermasalah. Cek internet lalu coba lagi." };
+  } finally {
+    clearTimeout(timer);
   }
 }
 

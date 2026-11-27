@@ -24,7 +24,7 @@ export default function Bayar() {
   const { data, error: loadError } = useLive(`bayar-${orderId}`, async () => {
     const order = must(await supabase.from("orders").select(ORDER_SELECT).eq("id", orderId).maybeSingle()) as Order | null;
     return order ? { order, methods: await payMethods(order.restaurant_id) } : null;
-  });
+  }, [{ table: "payments", filter: `order_id=eq.${orderId}` }]);
   if (data === undefined) return loadError ? <Screen><ErrorText>{loadError}</ErrorText></Screen> : <Loading />;
   if (!data) return <Screen><Text style={T.body}>Pesanan tidak ditemukan.</Text></Screen>;
   if (data.order.status === "dibatalkan")
@@ -51,10 +51,22 @@ function PayView({ order, methods }: { order: Order; methods: PayMethod[] }) {
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const busyRef = useRef(false);
+  const left = useRef(false);
+  // Poll, AppState and refetch can all see "paid" at once; leave only once (router.back twice would pop the receipt too).
+  const leave = useCallback(() => {
+    if (left.current) return;
+    left.current = true;
+    toReceipt(order.id);
+  }, [order.id]);
+
+  // The order is refetched on focus/foreground: leave as soon as it shows paid.
+  useEffect(() => {
+    if (isPaid(order)) leave();
+  }, [order, leave]);
 
   // First view depends on the current time (a fresh unpaid bill → keep verifying).
   useEffect(() => {
-    if (isPaid(order)) return toReceipt(order.id);
+    if (isPaid(order)) return;
     const exhausted = order.payment_attempts >= MAX_PAYMENT_ATTEMPTS;
     const fresh = latest?.status === "belum_bayar" && Date.now() - Date.parse(latest.created_at) < FRESH_MS;
     setView(fresh ? "verifikasi" : latest && (latest.status === "gagal" || latest.status === "kedaluwarsa" || exhausted) ? "gagal" : "pilih");
@@ -71,7 +83,7 @@ function PayView({ order, methods }: { order: Order; methods: PayMethod[] }) {
     setError(null);
     setAttempts(res.attempts);
     if (res.status === "lunas") {
-      toReceipt(order.id);
+      leave();
       return true;
     }
     if (res.status === "gagal" || res.status === "kedaluwarsa") {
@@ -80,7 +92,7 @@ function PayView({ order, methods }: { order: Order; methods: PayMethod[] }) {
       return true;
     }
     return false;
-  }, [order.id]);
+  }, [order.id, leave]);
 
   const [timedOut, setTimedOut] = usePoll(view === "verifikasi", check);
 
@@ -101,7 +113,7 @@ function PayView({ order, methods }: { order: Order; methods: PayMethod[] }) {
     busyRef.current = false;
     setBusy(false);
     if (!res.ok) return setError(res.error);
-    if (res.status === "lunas") return toReceipt(order.id);
+    if (res.status === "lunas") return leave();
     if (!res.redirectUrl) return setError("Halaman pembayaran belum tersedia. Coba lagi.");
     setView("verifikasi");
     await openPayment(res.redirectUrl);
@@ -153,7 +165,7 @@ function PayView({ order, methods }: { order: Order; methods: PayMethod[] }) {
         </Ticket>
         <ErrorText>{error}</ErrorText>
         {exhausted ? (
-          <Button title="Kembali ke pesanan" onPress={() => toReceipt(order.id)} />
+          <Button title="Kembali ke pesanan" onPress={leave} />
         ) : (
           <View style={{ gap: 8 }}>
             <Button title={busy ? "Memproses..." : "Coba bayar lagi"} loading={busy} disabled={!method} onPress={() => pay(method)} />
