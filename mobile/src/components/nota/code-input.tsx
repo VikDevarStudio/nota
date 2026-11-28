@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { C, F, R, T } from "@/theme";
 
 /** Must match Supabase → Authentication → Email → "Email OTP Length". */
-export const CODE_LENGTH = 8;
+export const CODE_LENGTH = 6;
 
 /**
  * Boxed one-time-code input. One hidden TextInput holds the value (paste + autofill work);
@@ -15,14 +15,14 @@ export function CodeInput({ value, onChange, onComplete, error }: { value: strin
   const half = CODE_LENGTH / 2;
   return (
     <View style={{ gap: 6 }}>
-      <Pressable accessible={false} onPress={() => ref.current?.focus()} style={{ flexDirection: "row", justifyContent: "center", gap: 5 }}>
+      <Pressable accessible={false} onPress={() => ref.current?.focus()} style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>
         {Array.from({ length: CODE_LENGTH }, (_, i) => {
           const active = focus && (i === value.length || (i === CODE_LENGTH - 1 && value.length === CODE_LENGTH));
           return (
             <View
               key={i}
               style={{
-                width: 32,
+                width: 42,
                 height: 48,
                 marginLeft: i === half ? 8 : 0,
                 borderRadius: R.panel,

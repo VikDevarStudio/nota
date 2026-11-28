@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { cx } from "./cx";
 
 /** Must match Supabase → Authentication → Email → "Email OTP Length". */
-export const CODE_LENGTH = 8;
+export const CODE_LENGTH = 6;
 
 /**
  * Boxed one-time-code input (one box per digit). A single real <input> sits over the boxes,
@@ -28,7 +28,7 @@ export function CodeInput({ name, error, disabled, onComplete }: { name: string;
               <div
                 key={i}
                 className={cx(
-                  "flex h-12 w-8 items-center justify-center rounded-panel border-[1.5px] bg-white font-mono text-lead text-ink sm:w-11",
+                  "flex h-12 w-11 items-center justify-center rounded-panel border-[1.5px] bg-white font-mono text-lead text-ink",
                   i === half && "ml-2 sm:ml-3",
                   error ? "border-err-tx" : active ? "border-cobalt shadow-input-focus" : "border-line-ui",
                   disabled && "bg-sheet",
