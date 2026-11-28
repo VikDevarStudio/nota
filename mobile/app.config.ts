@@ -8,7 +8,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: OWNER ? "Nota Resto" : "Nota",
   owner: "vik_dev",
   slug: "nota", // one EAS project builds both variants (package/name/scheme differ)
-  version: "1.0.0",
+  version: "1.0.1", // bump on native changes: runtimeVersion follows it, so OTA updates only reach matching APKs
   orientation: "portrait",
   icon: "./assets/images/icon.png",
   scheme: OWNER ? "notaresto" : "nota",
