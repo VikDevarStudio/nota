@@ -8,6 +8,7 @@ import { Captcha, HCAPTCHA_SITEKEY, type CaptchaHandle } from "@/components/auth
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { Button, Field } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import { CodeInput } from "@/components/ui/CodeInput";
 
 type Mode = "masuk" | "daftar" | "kode" | "lupa";
 const OFFLINE: AuthResult = { ok: false, error: "Koneksi bermasalah. Cek internet lalu coba lagi." };
@@ -64,7 +65,7 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
             Kode verifikasi dikirim ke <span className="font-semibold text-ink">{verify.email}</span>. Cek juga folder Spam.
           </p>
         </div>
-        <Field label="Kode verifikasi" name="token" inputMode="numeric" autoComplete="one-time-code" maxLength={10} placeholder="Kode dari email" required autoFocus error={error ?? undefined} />
+        <CodeInput name="token" error={error ?? undefined} onComplete={(code) => !pending && run(() => verifyCode({ ...verify, token: code, next }), go)} />
         <Button type="submit" fullWidth disabled={pending}>
           {pending ? "Memeriksa…" : "Lanjut"}
         </Button>

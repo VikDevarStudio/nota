@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Brand } from "@/components/nota/brand";
 import { CAPTCHA_FAILED, useCaptcha } from "@/components/nota/captcha";
+import { CodeInput } from "@/components/nota/code-input";
 import { Check } from "@/components/nota/profile-form";
 import { PasswordFields } from "@/components/nota/password-fields";
 import { Button, ErrorText, Field, Page } from "@/components/nota/ui";
@@ -46,13 +47,14 @@ export default function Masuk() {
 
   const needEmail = () => (validEmail(email) ? null : "Format email belum benar");
 
-  const submit = () =>
+  const submit = (code?: string) =>
     run(async () => {
       const e = normEmail(email);
       if (verify) {
-        if (!/^\d{6,10}$/.test(token.trim())) return "Kode berupa angka dari email";
+        const tk = (code ?? token).trim();
+        if (!/^\d{6,10}$/.test(tk)) return "Kode berupa angka dari email";
         if (verify.type === "recovery") setRecovering(true);
-        const { error } = await supabase.auth.verifyOtp({ email: verify.email, token: token.trim(), type: verify.type });
+        const { error } = await supabase.auth.verifyOtp({ email: verify.email, token: tk, type: verify.type });
         if (error) {
           setRecovering(false);
           return friendly(error.message);
@@ -110,8 +112,8 @@ export default function Masuk() {
         <Text style={T.body}>
           Kode verifikasi dikirim ke <Text style={{ fontFamily: F.sansSemi }}>{verify.email}</Text>. Cek juga folder Spam.
         </Text>
-        <Field label="Kode verifikasi" value={token} onChangeText={setToken} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={10} placeholder="Kode dari email" autoFocus error={error} />
-        <Button title={busy ? "Memeriksa…" : "Lanjut"} loading={busy} onPress={submit} />
+        <CodeInput value={token} onChange={setToken} onComplete={(c) => submit(c)} error={error} />
+        <Button title={busy ? "Memeriksa…" : "Lanjut"} loading={busy} onPress={() => submit()} />
         {link("Ganti email atau kirim ulang", () => (setVerify(null), setToken(""), setError(null)))}
       </Page>
     );
@@ -174,7 +176,7 @@ export default function Masuk() {
       )}
 
       <ErrorText>{error}</ErrorText>
-      <Button title={busy ? "Memproses…" : mode === "masuk" ? "Masuk" : mode === "daftar" ? "Daftar" : "Kirim kode"} loading={busy} disabled={mode === "daftar" && !consent} onPress={submit} />
+      <Button title={busy ? "Memproses…" : mode === "masuk" ? "Masuk" : mode === "daftar" ? "Daftar" : "Kirim kode"} loading={busy} disabled={mode === "daftar" && !consent} onPress={() => submit()} />
       {captcha.element}
 
       <View>
