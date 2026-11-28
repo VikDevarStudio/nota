@@ -12,10 +12,12 @@ export function NewPasswordFields({ label = "Kata sandi" }: { label?: string }) 
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
   const type = show ? "text" : "password";
+  const ok = PASSWORD_RULES.every((r) => r.test(pw));
+  // Custom validity lets the surrounding form (useFormComplete) know the rules/match aren't met yet.
   return (
     <div className="flex flex-col gap-3">
       <div className="relative">
-        <Field label={label} name="password" type={type} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} maxLength={72} required />
+        <Field label={label} name="password" type={type} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} maxLength={72} required ref={(el) => el?.setCustomValidity(ok ? "" : "Kata sandi belum memenuhi semua syarat")} />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
@@ -49,6 +51,7 @@ export function NewPasswordFields({ label = "Kata sandi" }: { label?: string }) 
         maxLength={72}
         error={confirm && confirm !== pw ? "Kata sandi tidak sama" : undefined}
         required
+        ref={(el) => el?.setCustomValidity(confirm === pw ? "" : "Kata sandi tidak sama")}
       />
     </div>
   );

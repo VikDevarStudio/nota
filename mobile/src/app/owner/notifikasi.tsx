@@ -1,7 +1,7 @@
 import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Card, ErrorText } from "@/components/nota/ui";
+import { Card, ErrorText, SkeletonList } from "@/components/nota/ui";
 import { formatJam } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
@@ -62,6 +62,7 @@ export default function Notifikasi() {
       }
     >
       <ErrorText>{error}</ErrorText>
+      {!data && !error && <SkeletonList />}
       {data && items.length === 0 ? (
         <Card>
           <Text style={[T.body, { fontFamily: F.sansSemi }]}>Belum ada notifikasi</Text>

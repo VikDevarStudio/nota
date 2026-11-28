@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Image, Modal, Pressable, Text, View } from "react-native";
 import { Brand } from "@/components/nota/brand";
 import { CAPTCHA_FAILED, useCaptcha } from "@/components/nota/captcha";
 import { CodeInput } from "@/components/nota/code-input";
@@ -46,6 +46,11 @@ export default function Masuk() {
   }
 
   const needEmail = () => (validEmail(email) ? null : "Format email belum benar");
+  // Submit looks disabled until the current mode's fields (and consent) are filled.
+  const ready =
+    validEmail(email) &&
+    (mode !== "masuk" || !!pw) &&
+    (mode !== "daftar" || (name.trim().length >= 2 && strong(pw) && pw === confirm && consent));
 
   const submit = (code?: string) =>
     run(async () => {
@@ -123,9 +128,6 @@ export default function Masuk() {
         <Text style={T.small}>{APP === "owner" ? "Satu akun bisa dipakai di Nota dan Nota Resto." : "Pesan dari meja, reservasi, dan bayar tanpa antre."}</Text>
       </View>
 
-      <Button title="Lanjut dengan Google" variant="secondary" disabled={busy} onPress={() => run(signInWithGoogle)} />
-      <Text style={[T.caption, { textAlign: "center" }]}>atau</Text>
-
       {(mode === "masuk" || mode === "daftar") && (
         <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: C.sheet, borderRadius: R.pill, padding: 4 }}>
           {tab("masuk", "Masuk")}
@@ -137,7 +139,14 @@ export default function Masuk() {
 
       {mode === "daftar" && <Field label="Nama lengkap" value={name} onChangeText={setName} autoComplete="name" placeholder="Budi Santoso" maxLength={60} />}
       <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" placeholder="nama@email.com" />
-      {mode === "masuk" && <Field label="Kata sandi" value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" />}
+      {mode === "masuk" && (
+        <View style={{ gap: 2 }}>
+          <Field label="Kata sandi" value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" />
+          <Pressable accessibilityRole="button" onPress={() => switchTo("lupa")} style={{ alignSelf: "flex-end", paddingVertical: 8 }}>
+            <Text style={{ fontFamily: F.sansSemi, fontSize: 14, color: C.cobalt }}>Lupa kata sandi?</Text>
+          </Pressable>
+        </View>
+      )}
       {mode === "daftar" && <PasswordFields pw={pw} setPw={setPw} confirm={confirm} setConfirm={setConfirm} />}
       {mode === "daftar" && (
         <Check
@@ -161,14 +170,28 @@ export default function Masuk() {
       )}
 
       <ErrorText>{verify ? null : error}</ErrorText>
-      <Button title={busy ? "Memproses…" : mode === "masuk" ? "Masuk" : mode === "daftar" ? "Daftar" : "Kirim kode"} loading={busy} disabled={mode === "daftar" && !consent} onPress={() => submit()} />
+      <Button title={busy ? "Memproses…" : mode === "masuk" ? "Masuk" : mode === "daftar" ? "Daftar" : "Kirim kode"} loading={busy} disabled={!ready} onPress={() => submit()} />
       {captcha.element}
 
       <View>
-        {mode === "masuk" && link("Lupa kata sandi?", () => switchTo("lupa"))}
         {mode !== "kode" && link("Masuk pakai kode email", () => switchTo("kode"))}
         {(mode === "kode" || mode === "lupa") && link("Kembali ke masuk dengan kata sandi", () => switchTo("masuk"), C.ink2)}
       </View>
+
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }} accessible={false}>
+        <View style={{ flex: 1, height: 1, backgroundColor: C.sheet }} />
+        <Text style={T.caption}>atau</Text>
+        <View style={{ flex: 1, height: 1, backgroundColor: C.sheet }} />
+      </View>
+      <Button
+        title="Lanjut dengan Google"
+        variant="dark"
+        disabled={busy}
+        icon={<Image source={require("../../../assets/images/google-g.png")} style={{ width: 20, height: 20 }} accessibilityIgnoresInvertColors />}
+        style={{ backgroundColor: C.white, borderWidth: 1.5, borderColor: C.lineUi }}
+        textColor={C.ink}
+        onPress={() => run(signInWithGoogle)}
+      />
 
       <Text style={[T.caption, { textAlign: "center" }]}>
         Dengan melanjutkan, kamu setuju dengan{" "}

@@ -66,7 +66,12 @@ export function ProfileForm({ submitLabel = "Simpan" }: { submitLabel?: string }
         </View>
       )}
       {msg?.ok ? <Text style={[T.small, { color: C.ok }]}>{msg.text}</Text> : <ErrorText>{msg?.text}</ErrorText>}
-      <Button title={busy ? "Menyimpan…" : submitLabel} loading={busy} onPress={save} />
+      <Button
+        title={busy ? "Menyimpan…" : submitLabel}
+        loading={busy}
+        disabled={name.trim().length < 2 || !/^[a-z0-9_.]{3,20}$/.test(username.trim().toLowerCase()) || (firstTime && !(terms && age))}
+        onPress={save}
+      />
     </>
   );
 }

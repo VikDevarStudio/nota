@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveProfile } from "@/app/akun/actions";
-import { Button, Field } from "@/components/ui";
+import { Button, Field, useFormComplete } from "@/components/ui";
 
 export function ProfileForm({
   initial,
@@ -20,8 +20,10 @@ export function ProfileForm({
   const router = useRouter();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const { form, complete } = useFormComplete();
   return (
     <form
+      {...form}
       className="flex flex-col gap-4"
       noValidate
       onSubmit={(e) => {
@@ -78,7 +80,7 @@ export function ProfileForm({
           {msg.text}
         </p>
       )}
-      <Button type="submit" fullWidth disabled={pending}>
+      <Button type="submit" fullWidth disabled={pending || !complete}>
         {pending ? "Menyimpan…" : submitLabel}
       </Button>
     </form>

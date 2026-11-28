@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Text } from "react-native";
-import { Button, Card, ErrorText } from "@/components/nota/ui";
+import { Button, Card, ErrorText, SkeletonList } from "@/components/nota/ui";
 import { supabase } from "@/lib/supabase";
 import { must, useLive, type DiningTable } from "@/features/owner/data";
 import { TableAddForm, TableRow } from "@/features/owner/forms";
@@ -19,6 +19,7 @@ export default function Meja() {
   return (
     <OwnerPage title="Meja" onRefresh={pull} refreshing={refreshing} right={<Button title="Reservasi →" variant="secondary" onPress={() => router.push("/owner/reservasi")} />}>
       <ErrorText>{error}</ErrorText>
+      {!data && !error && <SkeletonList />}
       {data && tables.length === 0 ? (
         <Card style={{ gap: 4 }}>
           <Text style={[T.body, { fontFamily: F.sansSemi }]}>Belum ada meja</Text>

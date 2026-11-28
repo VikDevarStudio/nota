@@ -4,15 +4,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { setNewPassword } from "@/app/masuk/actions";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
-import { Button } from "@/components/ui";
+import { Button, useFormComplete } from "@/components/ui";
 
 export function NewPasswordForm() {
   const router = useRouter();
   const next = useSearchParams().get("next") ?? "";
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { form, complete } = useFormComplete();
   return (
     <form
+      {...form}
       className="flex flex-col gap-4"
       noValidate
       onSubmit={(e) => {
@@ -34,7 +36,7 @@ export function NewPasswordForm() {
           {error}
         </p>
       )}
-      <Button type="submit" fullWidth disabled={pending}>
+      <Button type="submit" fullWidth disabled={pending || !complete}>
         {pending ? "Menyimpan…" : "Simpan dan masuk"}
       </Button>
     </form>

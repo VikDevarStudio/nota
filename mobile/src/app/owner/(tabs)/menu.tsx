@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Text, View } from "react-native";
-import { Button, Card, ErrorText } from "@/components/nota/ui";
+import { Button, Card, ErrorText, SkeletonList } from "@/components/nota/ui";
 import { MenuRow } from "@/features/owner/forms";
 import { loadMenu, useLive, type MenuItem } from "@/features/owner/data";
 import { useMyRestaurant } from "@/features/owner/restaurant";
@@ -37,6 +37,7 @@ export default function Menu() {
         <Button title="+ Tambah menu" style={{ flex: 1 }} onPress={() => router.push("/owner/menu/item/baru")} />
       </View>
       <ErrorText>{error}</ErrorText>
+      {!data && !error && <SkeletonList />}
       {data && items.length === 0 ? (
         <Card style={{ gap: 4 }}>
           <Text style={[T.body, { fontFamily: F.sansSemi }]}>Belum ada menu</Text>

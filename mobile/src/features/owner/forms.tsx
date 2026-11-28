@@ -69,7 +69,7 @@ export function RestaurantForm({ restaurant, submitLabel, onDone }: { restaurant
         </View>
       </View>
       <ErrorText>{error}</ErrorText>
-      <Button title={busy ? "Menyimpan…" : submitLabel} loading={busy} disabled={days.length === 0} onPress={save} />
+      <Button title={busy ? "Menyimpan…" : submitLabel} loading={busy} disabled={days.length === 0 || !name.trim()} onPress={save} />
     </View>
   );
 }
@@ -183,7 +183,7 @@ export function ItemForm({
         </List>
       )}
       <ErrorText>{error}</ErrorText>
-      <Button title={busy ? "Menyimpan…" : quick ? "Tambah menu" : "Simpan"} variant={quick ? "dark" : "primary"} loading={busy} onPress={save} />
+      <Button title={busy ? "Menyimpan…" : quick ? "Tambah menu" : "Simpan"} variant={quick ? "dark" : "primary"} loading={busy} disabled={!name.trim() || !price} onPress={save} />
     </View>
   );
 }
@@ -250,7 +250,7 @@ export function CategoryAdd({ restaurantId, onAdded }: { restaurantId: string; o
     <View style={{ gap: 8 }}>
       <Field label="Nama kategori" value={name} onChangeText={setName} maxLength={40} placeholder="Contoh: Minuman" onSubmitEditing={add} returnKeyType="done" />
       <ErrorText>{error}</ErrorText>
-      <Button title={busy ? "Menambah…" : "Tambah kategori"} variant="secondary" loading={busy} onPress={add} />
+      <Button title={busy ? "Menambah…" : "Tambah kategori"} variant="secondary" loading={busy} disabled={!name.trim()} onPress={add} />
     </View>
   );
 }
@@ -301,7 +301,7 @@ function CategoryRow({ category, count, onChanged }: { category: Category; count
               setError(null);
             }}
           />
-          <Button title="Simpan" loading={busy} style={{ flex: 1 }} onPress={save} />
+          <Button title="Simpan" loading={busy} disabled={!name.trim()} style={{ flex: 1 }} onPress={save} />
         </View>
       </View>
     );
@@ -380,7 +380,7 @@ export function TableAddForm({ restaurant, nextNumber, onAdded }: { restaurant: 
         <SwitchRow label="Bisa direservasi" helper="Pelanggan bisa memesan meja ini di muka." value={reservable} onChange={setReservable} />
       </List>
       <ErrorText>{error}</ErrorText>
-      <Button title={busy ? "Menambah…" : "Tambah meja"} variant="dark" loading={busy} onPress={add} />
+      <Button title={busy ? "Menambah…" : "Tambah meja"} variant="dark" loading={busy} disabled={!/^\d+$/.test(number.trim())} onPress={add} />
     </View>
   );
 }

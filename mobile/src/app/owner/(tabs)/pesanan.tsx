@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Card, ErrorText } from "@/components/nota/ui";
+import { Card, ErrorText, SkeletonList } from "@/components/nota/ui";
 import { customerLabel, formatJam, formatRupiah } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { isPaid, must, ORDER_SELECT, useLive, type Order } from "@/features/owner/data";
@@ -78,6 +78,7 @@ export default function Pesanan() {
         </ChipRow>
       </View>
       <ErrorText>{error}</ErrorText>
+      {!data && !error && <SkeletonList />}
       {data && orders.length === 0 ? (
         <Card>
           <Text style={[T.body, { fontFamily: F.sansSemi }]}>Tidak ada pesanan</Text>

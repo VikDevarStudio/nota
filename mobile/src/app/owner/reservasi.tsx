@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Text, View } from "react-native";
-import { Button, Card, ErrorText, Pill, Stamp } from "@/components/nota/ui";
+import { Button, Card, ErrorText, Pill, Stamp, SkeletonList } from "@/components/nota/ui";
 import { api } from "@/lib/api";
 import { customerLabel } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
@@ -42,6 +42,7 @@ export default function Reservasi() {
   return (
     <OwnerPage header onRefresh={pull} refreshing={refreshing}>
       <ErrorText>{error}</ErrorText>
+      {!data && !error && <SkeletonList />}
       {data && data.rows.length === 0 && (
         <Card>
           <Text style={[T.body, { fontFamily: F.sansSemi }]}>Belum ada reservasi</Text>

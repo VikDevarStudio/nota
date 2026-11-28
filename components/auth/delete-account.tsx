@@ -3,14 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteAccount } from "@/app/akun/actions";
-import { Button, Field } from "@/components/ui";
+import { Button, Field, useFormComplete } from "@/components/ui";
 
 export function DeleteAccount() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { form, complete } = useFormComplete();
   return (
     <form
+      {...form}
       className="flex flex-col gap-4"
       noValidate
       onSubmit={(e) => {
@@ -24,8 +26,8 @@ export function DeleteAccount() {
         });
       }}
     >
-      <Field label="Ketik HAPUS untuk konfirmasi" name="confirm" autoComplete="off" autoCapitalize="characters" error={error ?? undefined} required />
-      <Button type="submit" variant="destructive" fullWidth disabled={pending}>
+      <Field label="Ketik HAPUS untuk konfirmasi" name="confirm" autoComplete="off" autoCapitalize="characters" error={error ?? undefined} required pattern="\s*[Hh][Aa][Pp][Uu][Ss]\s*" />
+      <Button type="submit" variant="destructive" fullWidth disabled={pending || !complete}>
         {pending ? "Menghapus…" : "Hapus akun saya permanen"}
       </Button>
     </form>

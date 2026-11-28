@@ -2,6 +2,7 @@ import { DepositLine } from "@/components/order/deposit-line";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { SkeletonList } from "@/components/ui/Skeleton";
 import { OrderActions } from "@/components/owner/order-actions";
 import { METHOD_LABEL, OrderStatusMark, paidPayment } from "@/components/owner/order-marks";
 import { BawaPulangBadge, Stamp, TableBadge, TearLine, TicketCard, TopBar } from "@/components/ui";
@@ -109,11 +110,7 @@ export default function PesananDetailPage({ params }: PageProps<"/owner/pesanan/
     <>
       <TopBar title="Detail pesanan" backHref="/owner/pesanan" className="pt-2" />
       <Suspense
-        fallback={
-          <div className="flex flex-1 items-center justify-center" role="status" aria-label="Memuat">
-            <span className="size-8 animate-spin rounded-full border-4 border-line border-t-cobalt" />
-          </div>
-        }
+        fallback={<SkeletonList rows={3} />}
       >
         <Detail params={params} />
       </Suspense>

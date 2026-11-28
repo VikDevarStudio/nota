@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteMenuItem, saveMenuItem } from "@/app/owner/actions";
 import type { Category, MenuItem } from "@/lib/data/catalog";
-import { Button, Dialog, Field, Toggle } from "@/components/ui";
+import { Button, Dialog, Field, Toggle, useFormComplete } from "@/components/ui";
 import { FormError } from "./form-error";
 import { useSubmit } from "./hooks";
 import { PhotoPicker } from "./photo-picker";
@@ -18,6 +18,7 @@ export function ItemForm({ item, categories }: { item?: MenuItem; categories: Ca
   const [available, setAvailable] = useState(item?.is_available ?? true);
   const [desc, setDesc] = useState(item?.description ?? "");
   const [busy, setBusy] = useState(false);
+  const { form, complete } = useFormComplete();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string>();
   const [deleting, startDelete] = useTransition();
@@ -37,7 +38,7 @@ export function ItemForm({ item, categories }: { item?: MenuItem; categories: Ca
 
   return (
     <>
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form {...form} onSubmit={onSubmit} className="flex flex-col gap-4">
         {item && <input type="hidden" name="id" value={item.id} />}
         <PhotoPicker emptyLabel="+ Tambah foto menu" initialUrl={item?.photo_url} wide onBusyChange={setBusy} />
         <Field label="Nama menu" name="name" defaultValue={item?.name} required maxLength={80} />
@@ -73,7 +74,7 @@ export function ItemForm({ item, categories }: { item?: MenuItem; categories: Ca
         />
         <input type="hidden" name="is_available" value={available ? "on" : "off"} />
         <FormError message={state.ok ? undefined : state.error} />
-        <Button type="submit" fullWidth disabled={pending || busy}>
+        <Button type="submit" fullWidth disabled={pending || busy || !complete}>
           {pending ? "Menyimpan…" : "Simpan"}
         </Button>
       </form>

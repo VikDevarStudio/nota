@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type TextInputProps, type ViewStyle } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ActivityIndicator, Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type TextInputProps, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { C, F, R, S, T } from "@/theme";
 
@@ -16,8 +16,9 @@ export function Button({
   disabled,
   style,
   icon,
+  textColor,
   ...rest
-}: { title: string; variant?: ButtonVariant; loading?: boolean; icon?: ReactNode; style?: ViewStyle } & Omit<PressableProps, "style">) {
+}: { title: string; variant?: ButtonVariant; loading?: boolean; icon?: ReactNode; style?: ViewStyle; textColor?: string } & Omit<PressableProps, "style">) {
   const off = disabled || loading;
   return (
     <Pressable
@@ -32,7 +33,7 @@ export function Button({
       {...rest}
     >
       {loading ? <ActivityIndicator color={FG[variant]} /> : icon}
-      <Text style={{ fontFamily: F.sansSemi, fontSize: 15, color: off && variant !== "ghost" ? C.lineUi : FG[variant] }}>{title}</Text>
+      <Text style={{ fontFamily: F.sansSemi, fontSize: 15, color: off && variant !== "ghost" ? C.lineUi : (textColor ?? FG[variant]) }}>{title}</Text>
     </Pressable>
   );
 }
@@ -137,11 +138,46 @@ export function ErrorText({ children }: { children?: string | null }) {
   );
 }
 
+/** Grey placeholder block that pulses while content loads. */
+export function Skeleton({ style }: { style?: ViewStyle }) {
+  const pulse = useRef(new Animated.Value(0.5)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.5, duration: 700, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  return <Animated.View style={[{ backgroundColor: C.sheet, borderRadius: R.panel, opacity: pulse }, style]} />;
+}
+
+/** A few card-shaped placeholder rows (lists, details). */
+export function SkeletonList({ rows = 4 }: { rows?: number }) {
+  return (
+    <View style={{ gap: 12 }} accessibilityLabel="Memuat">
+      {Array.from({ length: rows }, (_, i) => (
+        <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.white, borderRadius: R.ticket, padding: 16, ...S.l1 }}>
+          <Skeleton style={{ width: 56, height: 56 }} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Skeleton style={{ height: 16, width: "75%" }} />
+            <Skeleton style={{ height: 12, width: "50%" }} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Full-screen loading placeholder: a heading bar and card rows. */
 export function Loading() {
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.paper }} accessibilityLabel="Memuat">
-      <ActivityIndicator size="large" color={C.cobalt} />
-    </View>
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: C.paper, padding: 16, gap: 16 }}>
+      <Skeleton style={{ height: 26, width: "45%", marginTop: 8 }} />
+      <SkeletonList />
+    </SafeAreaView>
   );
 }
 

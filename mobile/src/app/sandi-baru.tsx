@@ -33,7 +33,7 @@ export default function SandiBaru() {
       <Text style={T.title}>Buat kata sandi baru</Text>
       <PasswordFields label="Kata sandi baru" pw={pw} setPw={setPw} confirm={confirm} setConfirm={setConfirm} />
       <ErrorText>{error}</ErrorText>
-      <Button title={busy ? "Menyimpan…" : "Simpan dan masuk"} loading={busy} onPress={save} />
+      <Button title={busy ? "Menyimpan…" : "Simpan dan masuk"} loading={busy} disabled={!strong(pw) || pw !== confirm} onPress={save} />
       <Button title="Keluar" variant="ghost" disabled={busy} onPress={() => supabase.auth.signOut()} />
     </Page>
   );

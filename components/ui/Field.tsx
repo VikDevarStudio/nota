@@ -1,11 +1,11 @@
-import { useId, type InputHTMLAttributes } from "react";
+import { useId, type ComponentProps } from "react";
 import { cx } from "./cx";
 
 type Props = {
   label: string;
   error?: string;
   helper?: string;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, "id">;
+} & Omit<ComponentProps<"input">, "id">;
 
 export function Field({ label, error, helper, className, disabled, ...rest }: Props) {
   const uid = useId();

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { saveProfile } from "@/app/owner/actions";
-import { Button, Chip, Field } from "@/components/ui";
+import { Button, Chip, Field, useFormComplete } from "@/components/ui";
 import { FormError } from "./form-error";
 import { useSubmit } from "./hooks";
 import { PhotoPicker } from "./photo-picker";
@@ -33,12 +33,13 @@ export function ProfileForm({ defaults, returnTo, submitLabel }: { defaults: Pro
   const router = useRouter();
   const [days, setDays] = useState<string[]>(defaults.days);
   const [busy, setBusy] = useState(false);
+  const { form, complete } = useFormComplete();
   const { state, pending, onSubmit } = useSubmit(saveProfile, () => router.push(returnTo));
 
   const toggleDay = (d: string) => setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]));
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+    <form {...form} onSubmit={onSubmit} className="flex flex-col gap-4">
       <Field label="Nama restoran" name="name" defaultValue={defaults.name} required maxLength={80} autoComplete="organization" />
       <Field label="Alamat" name="address" defaultValue={defaults.address} maxLength={160} autoComplete="street-address" />
       <Field label="Jenis masakan" name="cuisine" defaultValue={defaults.cuisine} maxLength={60} placeholder="Contoh: Masakan Padang" />
@@ -62,7 +63,7 @@ export function ProfileForm({ defaults, returnTo, submitLabel }: { defaults: Pro
       </div>
 
       <FormError message={state.ok ? undefined : state.error} />
-      <Button type="submit" fullWidth disabled={pending || busy || days.length === 0}>
+      <Button type="submit" fullWidth disabled={pending || busy || days.length === 0 || !complete}>
         {pending ? "Menyimpan…" : submitLabel}
       </Button>
     </form>
