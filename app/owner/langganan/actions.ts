@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { getMySubscription } from "@/lib/data/subscription";
 import { PaymentError, startSubscriptionPayment, syncPayment } from "@/lib/payments";
 import { siteUrl } from "@/lib/site";
+import { createClient } from "@/lib/supabase/server";
 
 type Result = { ok: true; redirectUrl?: string | null; status?: string | null } | { ok: false; error: string };
 
@@ -19,6 +20,14 @@ export async function paySubscription(method: "qris" | "transfer" | "ewallet"): 
     if (!(e instanceof PaymentError)) console.error("paySubscription", e);
     return { ok: false, error: e instanceof PaymentError ? e.message : "Terjadi kendala. Coba lagi." };
   }
+}
+
+/** One-time 7-day free trial, started by the owner from the plan screen. */
+export async function startTrial(): Promise<Result> {
+  await requireRole("owner");
+  const { error } = await (await createClient()).rpc("start_trial");
+  if (error) return { ok: false, error: /sudah pernah/.test(error.message) ? "Masa coba gratis sudah pernah dipakai." : "Gagal memulai masa coba. Coba lagi." };
+  return { ok: true };
 }
 
 /** "Saya sudah bayar": ask Midtrans about the newest open subscription bill. */

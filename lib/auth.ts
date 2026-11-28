@@ -6,7 +6,7 @@ export type Role = "customer" | "owner";
 
 /** Which app this deployment is: "customer", "owner", or unset = both (local dev). */
 export const APP = process.env.NEXT_PUBLIC_APP as "customer" | "owner" | undefined;
-export type CurrentUser = { id: string; email: string | null; role: Role; fullName: string | null; username: string | null; phone: string | null };
+export type CurrentUser = { id: string; email: string | null; role: Role; fullName: string | null; username: string | null; phone: string | null; termsAccepted: boolean };
 
 /** Data Access Layer: the one place that reads the session. Must be called inside <Suspense>. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -15,7 +15,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const { data: claims } = await supabase.auth.getClaims((await bearerToken()) ?? undefined).catch(() => ({ data: null }));
   const sub = claims?.claims?.sub;
   if (!sub) return null;
-  const { data: profile } = await supabase.from("profiles").select("role, full_name, username, phone").eq("id", sub).single();
+  const { data: profile } = await supabase.from("profiles").select("role, full_name, username, phone, terms_accepted_at").eq("id", sub).single();
   return {
     id: sub,
     email: (claims.claims.email as string | undefined) ?? null,
@@ -23,6 +23,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     fullName: profile?.full_name ?? null,
     username: profile?.username ?? null,
     phone: profile?.phone ?? null,
+    termsAccepted: Boolean(profile?.terms_accepted_at),
   };
 }
 

@@ -143,7 +143,7 @@ export type Database = {
         ];
       };
       restaurants: {
-        Row: { trial_ends_at: string; paid_until: string | null;
+        Row: { trial_ends_at: string | null; paid_until: string | null;
           address: string | null; created_at: string; cuisine: string | null; id: string; is_open: boolean; name: string; opening_hours: Json;
           order_prefix: string; order_seq: number; owner_id: string; photo_url: string | null; reservation_seq: number; setup_step: number; slug: string;
         };
@@ -171,6 +171,7 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       become_owner: { Args: Record<PropertyKey, never>; Returns: undefined };
+      start_trial: { Args: Record<PropertyKey, never>; Returns: string };
       create_order: {
         Args: { p_items: Json; p_note?: string; p_pickup_at?: string; p_restaurant_id: string; p_table_id: string | null; p_type: OrderType };
         Returns: Database["public"]["Tables"]["orders"]["Row"];

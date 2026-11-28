@@ -48,6 +48,8 @@ ok("profile roles from metadata", (await q(`select role from profiles where id=$
 
 await expectErr("owner seeds internal counters on insert", () => as(owner, () => q(`insert into restaurants (owner_id,name,slug,order_seq) values ($1,'Z','z',5)`, [owner])));
 const rid = await as(owner, async () => (await q(`insert into restaurants (owner_id,name,slug) values ($1,'Warung Bu Tini','warung-bu-tini') returning id`, [owner])).rows[0].id);
+ok("new outlet has no trial until the owner starts it", (await q(`select trial_ends_at from restaurants where id=$1`, [rid])).rows[0].trial_ends_at === null);
+await as(owner, () => q(`select start_trial()`));
 await q(`update restaurants set is_open = true, order_seq = 411 where id = $1`, [rid]);
 await expectErr("customer creates restaurant", () => as(cust, () => q(`insert into restaurants (owner_id,name,slug) values ($1,'X','x')`, [cust])));
 const items = await as(owner, async () => {
@@ -176,7 +178,7 @@ ok("anon still reads payment method flags", await q(`select qris from payment_se
 await db.exec("reset role");
 const owner2 = (await q(`insert into auth.users (email, raw_user_meta_data) values ('o2@x','{"role":"owner"}') returning id`)).rows[0].id;
 await q(`update profiles set role='owner' where id=$1`, [owner2]);
-const rid2 = (await q(`insert into restaurants (owner_id,name,slug,is_open,order_prefix) values ($1,'Warung Lain','warung-lain',true,'W') returning id`, [owner2])).rows[0].id;
+const rid2 = (await q(`insert into restaurants (owner_id,name,slug,is_open,order_prefix,trial_ends_at) values ($1,'Warung Lain','warung-lain',true,'W',now() + interval '7 days') returning id`, [owner2])).rows[0].id;
 await q(`insert into reservations (restaurant_id, customer_id, date, time, party_size, code) values ($1,$2,$3,'19:00',2,'')`, [rid2, cust2, resDate]);
 ok("second restaurant can also have R-0001", (await q(`select code from reservations where restaurant_id=$1`, [rid2])).rows[0].code === "R-0001");
 
@@ -193,7 +195,8 @@ await as(cust, () => q(`update profiles set terms_accepted_at = now() where id=$
 ok("terms acceptance is recorded", (await q(`select terms_accepted_at from profiles where id=$1`, [cust])).rows[0].terms_accepted_at !== null);
 
 // ── owner subscription (migration 17) ──
-ok("new outlet gets a 7-day trial", (await q(`select trial_ends_at > now() + interval '6 days' and trial_ends_at <= now() + interval '7 days 1 minute' as ok from restaurants where id=$1`, [rid])).rows[0].ok);
+ok("start_trial gives 7 days", (await q(`select trial_ends_at > now() + interval '6 days' and trial_ends_at <= now() + interval '7 days 1 minute' as ok from restaurants where id=$1`, [rid])).rows[0].ok);
+await expectErr("trial can be started only once", () => as(owner, () => q(`select start_trial()`)));
 await q(`update restaurants set trial_ends_at = now() - interval '1 day', paid_until = null, is_open = true where id=$1`, [rid]);
 await expectErr("expired outlet can't take orders", () => as(cust, () => q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])));
 await q(`update restaurants set is_open = false where id=$1`, [rid]);
@@ -205,3 +208,10 @@ ok("owner sees own subscription bill", (await as(owner, () => q(`select id from 
 ok("customer can't see subscription bills", (await as(cust, () => q(`select id from payments where subscription_restaurant_id is not null`))).rows.length === 0);
 await as(owner, () => q(`update restaurants set is_open = true where id=$1`, [rid]));
 ok("active outlet can reopen and take orders again", !!(await as(cust, async () => (await q(`select * from create_order($1,'dine_in',$2,$3::jsonb)`, [rid, t12, cart])).rows[0])));
+
+const signed = (await q(`insert into auth.users (email, raw_user_meta_data) values ('t@x','{"terms_accepted":"true"}') returning id`)).rows[0].id;
+ok("sign-up consent is recorded", (await q(`select terms_accepted_at from profiles where id=$1`, [signed])).rows[0].terms_accepted_at !== null);
+const owner3 = (await q(`insert into auth.users (email) values ('o3@x') returning id`)).rows[0].id;
+await q(`update profiles set role='owner' where id=$1`, [owner3]);
+const rid3 = (await q(`insert into restaurants (owner_id,name,slug,is_open) values ($1,'Baru','baru',false) returning id`, [owner3])).rows[0].id;
+await expectErr("never-activated outlet can't open", () => as(owner3, () => q(`update restaurants set is_open = true where id=$1`, [rid3])));

@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { googleUrl, loginPassword, sendCode, sendReset, signUp, verifyCode, type AuthResult, type CodeType } from "@/app/masuk/actions";
+import { Captcha, HCAPTCHA_SITEKEY, type CaptchaHandle } from "@/components/auth/captcha";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { Button, Field } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
@@ -19,11 +21,16 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
   const [verify, setVerify] = useState<{ type: CodeType; email: string } | null>(null);
   const [error, setError] = useState<string | null>(params.get("error") ? "Masuk gagal atau tautan kedaluwarsa. Coba lagi." : null);
   const [pending, start] = useTransition();
+  const [token, setToken] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
+  const captcha = useRef<CaptchaHandle>(null);
+  const onToken = useCallback((t: string | null) => setToken(t), []);
 
   function run(task: () => Promise<AuthResult>, onOk: (r: { to?: string }) => void) {
     setError(null);
     start(async () => {
       const r = await task().catch(() => OFFLINE);
+      captcha.current?.reset(); // hCaptcha tokens are single-use
       if (r.ok) onOk(r);
       else setError(r.error);
     });
@@ -35,10 +42,17 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
     if (pending) return;
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     if (verify) return run(() => verifyCode({ ...verify, token: f.token, next }), go);
-    if (mode === "masuk") return run(() => loginPassword({ email: f.email, password: f.password, next }), go);
-    if (mode === "daftar") return run(() => signUp({ fullName: f.fullName, email: f.email, password: f.password, confirm: f.confirm }), () => setVerify({ type: "signup", email: f.email.trim() }));
-    if (mode === "kode") return run(() => sendCode({ email: f.email }), () => setVerify({ type: "email", email: f.email.trim() }));
-    return run(() => sendReset({ email: f.email }), () => setVerify({ type: "recovery", email: f.email.trim() }));
+    if (mode === "daftar" && !consent) return setError("Centang persetujuan usia, Syarat Layanan, dan Kebijakan Privasi dulu.");
+    if (HCAPTCHA_SITEKEY && !token) return setError("Centang \"Saya bukan robot\" dulu.");
+    const captchaToken = token ?? undefined;
+    if (mode === "masuk") return run(() => loginPassword({ email: f.email, password: f.password, next, captchaToken }), go);
+    if (mode === "daftar")
+      return run(
+        () => signUp({ fullName: f.fullName, email: f.email, password: f.password, confirm: f.confirm, consent, captchaToken }),
+        () => setVerify({ type: "signup", email: f.email.trim() }),
+      );
+    if (mode === "kode") return run(() => sendCode({ email: f.email, captchaToken }), () => setVerify({ type: "email", email: f.email.trim() }));
+    return run(() => sendReset({ email: f.email, captchaToken }), () => setVerify({ type: "recovery", email: f.email.trim() }));
   }
 
   if (verify) {
@@ -108,6 +122,23 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
         <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="nama@email.com" required />
         {mode === "masuk" && <Field label="Kata sandi" name="password" type="password" autoComplete="current-password" required />}
         {mode === "daftar" && <NewPasswordFields />}
+        <Captcha ref={captcha} onToken={onToken} />
+        {mode === "daftar" && (
+          <label className="flex min-h-11 items-start gap-3 text-small text-ink-2">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-cobalt" />
+            <span>
+              Saya berusia 18 tahun ke atas (atau memakai Nota dengan izin orang tua/wali) dan menyetujui{" "}
+              <Link href="/legal/syarat" target="_blank" className="font-semibold text-cobalt underline">
+                Syarat Layanan
+              </Link>{" "}
+              serta{" "}
+              <Link href="/legal/privasi" target="_blank" className="font-semibold text-cobalt underline">
+                Kebijakan Privasi
+              </Link>
+              .
+            </span>
+          </label>
+        )}
         {error && (
           <p role="alert" className="text-small text-err-tx">
             {error}

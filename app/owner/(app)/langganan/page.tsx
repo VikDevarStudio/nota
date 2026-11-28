@@ -15,17 +15,21 @@ async function Content({ searchParams }: Pick<PageProps<"/owner/langganan">, "se
   const [sub, sp] = await Promise.all([getMySubscription(), searchParams]);
   if (!sub) redirect("/owner/setup");
   const returned = typeof sp.order_id === "string" || typeof sp.transaction_status === "string";
+  // Back from Midtrans while still "belum": stay here so the payment gets checked; otherwise pick a plan first.
+  if (sub.state === "belum" && !returned) redirect("/owner/mulai");
   return (
     <div className="flex flex-col gap-4">
       <Panel className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
           <span className="font-display text-sub font-semibold">Nota untuk restoran</span>
-          {sub.state === "berakhir" ? <Stamp tone="error">Berakhir</Stamp> : sub.state === "trial" ? <Pill kind="baru">Masa coba</Pill> : <Stamp tone="ok">Aktif</Stamp>}
+          {sub.state === "belum" ? <Pill kind="menunggu">Belum aktif</Pill> : sub.state === "berakhir" ? <Stamp tone="error">Berakhir</Stamp> : sub.state === "trial" ? <Pill kind="baru">Masa coba</Pill> : <Stamp tone="ok">Aktif</Stamp>}
         </div>
         <p className="text-body text-ink-2">
-          {sub.state === "berakhir"
+          {sub.state === "belum"
+            ? "Memeriksa pembayaranmu…"
+            : sub.state === "berakhir"
             ? "Restoran tidak menerima pesanan dan reservasi baru sampai langganan diperpanjang."
-            : `${sub.state === "trial" ? "Masa coba gratis" : "Aktif"} sampai ${fmtDate(sub.activeUntil)} (${sub.daysLeft} hari lagi).`}
+            : `${sub.state === "trial" ? "Masa coba gratis" : "Aktif"} sampai ${fmtDate(sub.activeUntil!)} (${sub.daysLeft} hari lagi).`}
         </p>
         <p className="text-small text-ink-2">
           <span className="num text-ink">{formatRupiah(249000)}</span> per 30 hari, per outlet. Tanpa perpanjangan otomatis: kamu bayar sendiri tiap periode, dan

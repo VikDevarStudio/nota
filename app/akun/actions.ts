@@ -28,8 +28,8 @@ export async function saveProfile(raw: z.input<typeof schema> & { next?: string;
   if (!user) return { ok: false, error: "Masuk dulu." };
   const p = schema.safeParse(raw);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Data belum lengkap" };
-  // First completion = sign-up: Terms/Privacy + age confirmation are required and timestamped.
-  const firstTime = !user.username;
+  // Accounts made via Google / email code haven't accepted yet (the sign-up form records it up front).
+  const firstTime = !user.termsAccepted;
   if (firstTime && raw.consent !== true) return { ok: false, error: "Centang persetujuan Syarat, Privasi, dan usia dulu." };
   const db = await createClient();
   const { error } = await db

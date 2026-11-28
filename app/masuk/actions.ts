@@ -17,6 +17,7 @@ export type CodeType = "signup" | "email" | "recovery";
 const email = z.string().trim().toLowerCase().pipe(z.email("Format email belum benar"));
 
 function friendly(message: string) {
+  if (/captcha/i.test(message)) return "Verifikasi \"Saya bukan robot\" gagal atau kedaluwarsa. Centang lagi lalu coba.";
   if (/rate limit|security purposes|too many/i.test(message)) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
   if (/invalid login credentials/i.test(message)) return "Email atau kata sandi salah.";
   if (/email not confirmed/i.test(message)) return "Email belum diverifikasi. Masuk pakai kode untuk verifikasi.";
@@ -26,10 +27,10 @@ function friendly(message: string) {
   return "Gagal memproses. Coba lagi sebentar.";
 }
 
-export async function loginPassword(raw: { email: string; password: string; next?: string }): Promise<AuthResult> {
+export async function loginPassword(raw: { email: string; password: string; next?: string; captchaToken?: string }): Promise<AuthResult> {
   const p = z.object({ email, password: z.string().min(1, "Isi kata sandi") }).safeParse(raw);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Data belum lengkap" };
-  const { error } = await (await createClient()).auth.signInWithPassword(p.data);
+  const { error } = await (await createClient()).auth.signInWithPassword({ ...p.data, options: { captchaToken: raw.captchaToken } });
   if (error) return { ok: false, error: friendly(error.message) };
   return { ok: true, to: await afterSignIn(raw.next) };
 }
@@ -40,7 +41,8 @@ const TAKEN = "Email ini sudah terdaftar. Silakan masuk, lanjut dengan Google, a
  * Sends a confirmation code. An already-registered email (incl. a Google account) is told so, like most apps:
  * Supabase returns a user with no identities instead of an error. Trade-off: reveals that the email has an account.
  */
-export async function signUp(raw: { fullName: string; email: string; password: string; confirm: string }): Promise<AuthResult> {
+export async function signUp(raw: { fullName: string; email: string; password: string; confirm: string; consent: boolean; captchaToken?: string }): Promise<AuthResult> {
+  if (raw.consent !== true) return { ok: false, error: "Centang persetujuan usia, Syarat Layanan, dan Kebijakan Privasi dulu." };
   const p = z
     .object({ fullName: z.string().trim().min(2, "Nama minimal 2 huruf").max(60), email, password: strongPassword, confirm: z.string() })
     .refine((d) => d.password === d.confirm, "Konfirmasi kata sandi tidak sama")
@@ -49,7 +51,8 @@ export async function signUp(raw: { fullName: string; email: string; password: s
   const { data, error } = await (await createClient()).auth.signUp({
     email: p.data.email,
     password: p.data.password,
-    options: { data: { full_name: p.data.fullName } },
+    // terms_accepted is recorded as terms_accepted_at by the handle_new_user trigger.
+    options: { data: { full_name: p.data.fullName, terms_accepted: "true" }, captchaToken: raw.captchaToken },
   });
   if (error) return { ok: false, error: /already registered|already exists/i.test(error.message) ? TAKEN : friendly(error.message) };
   if (data.user && data.user.identities?.length === 0) return { ok: false, error: TAKEN };
@@ -57,18 +60,18 @@ export async function signUp(raw: { fullName: string; email: string; password: s
 }
 
 /** Passwordless: email a one-time code (creates the account on first use). */
-export async function sendCode(raw: { email: string }): Promise<AuthResult> {
+export async function sendCode(raw: { email: string; captchaToken?: string }): Promise<AuthResult> {
   const p = email.safeParse(raw.email);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Format email belum benar" };
-  const { error } = await (await createClient()).auth.signInWithOtp({ email: p.data, options: { shouldCreateUser: true } });
+  const { error } = await (await createClient()).auth.signInWithOtp({ email: p.data, options: { shouldCreateUser: true, captchaToken: raw.captchaToken } });
   if (error) return { ok: false, error: friendly(error.message) };
   return { ok: true };
 }
 
-export async function sendReset(raw: { email: string }): Promise<AuthResult> {
+export async function sendReset(raw: { email: string; captchaToken?: string }): Promise<AuthResult> {
   const p = email.safeParse(raw.email);
   if (!p.success) return { ok: false, error: p.error.issues[0]?.message ?? "Format email belum benar" };
-  const { error } = await (await createClient()).auth.resetPasswordForEmail(p.data);
+  const { error } = await (await createClient()).auth.resetPasswordForEmail(p.data, { captchaToken: raw.captchaToken });
   if (error && !/not found/i.test(error.message)) return { ok: false, error: friendly(error.message) };
   return { ok: true };
 }

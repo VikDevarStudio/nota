@@ -8,7 +8,7 @@ import { deleteAccount, saveProfile } from "@/app/akun/actions";
 import { savePaymentSettings } from "@/app/owner/actions";
 import { exportMyData } from "@/lib/data/export";
 import { getMyRestaurant } from "@/lib/data/owner";
-import { checkSubscription, paySubscription } from "@/app/owner/langganan/actions";
+import { checkSubscription, paySubscription, startTrial } from "@/app/owner/langganan/actions";
 import { getMySubscription } from "@/lib/data/subscription";
 import { bearerToken } from "@/lib/supabase/server";
 
@@ -33,6 +33,7 @@ const ACTIONS: Record<string, (b: any) => Promise<unknown>> = {
   getSubscription: async () => ({ ok: true, subscription: await getMySubscription() }),
   paySubscription: (b) => paySubscription(b.method),
   checkSubscription: () => checkSubscription(),
+  startTrial: () => startTrial(),
 };
 
 /**
