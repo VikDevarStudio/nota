@@ -14,8 +14,8 @@ export function ProfileForm({ submitLabel = "Simpan" }: { submitLabel?: string }
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  // First completion = sign-up: unticked Terms/Privacy + age boxes, timestamped (same as the web).
-  const firstTime = !profile?.username;
+  // Consent not recorded yet (Google/OTP sign-ups skip the Daftar checkbox): unticked Terms/Privacy + age boxes, timestamped (same as the web).
+  const firstTime = !profile?.terms_accepted_at;
   const [terms, setTerms] = useState(false);
   const [age, setAge] = useState(false);
 
@@ -71,14 +71,15 @@ export function ProfileForm({ submitLabel = "Simpan" }: { submitLabel?: string }
   );
 }
 
-function Check({ checked, onToggle, label, children }: { checked: boolean; onToggle: () => void; label: string; children?: React.ReactNode }) {
+/** Checkbox row; `text` replaces the visible label (e.g. with tappable links), `label` stays the a11y name. */
+export function Check({ checked, onToggle, label, text, children }: { checked: boolean; onToggle: () => void; label: string; text?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <View style={{ gap: 4 }}>
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked }} accessibilityLabel={label} onPress={onToggle} style={{ flexDirection: "row", gap: 12, minHeight: 44, alignItems: "flex-start" }}>
         <View style={{ width: 22, height: 22, borderRadius: 4, borderWidth: 1.5, borderColor: checked ? C.cobalt : C.lineUi, backgroundColor: checked ? C.cobalt : C.white, alignItems: "center", justifyContent: "center", marginTop: 1 }}>
           {checked && <Text style={{ color: C.white, fontSize: 14, lineHeight: 16 }}>✓</Text>}
         </View>
-        <Text style={[T.small, { flex: 1 }]}>{label}</Text>
+        <Text style={[T.small, { flex: 1 }]}>{text ?? label}</Text>
       </Pressable>
       {children && <View style={{ flexDirection: "row", gap: 16, paddingLeft: 34 }}>{children}</View>}
     </View>

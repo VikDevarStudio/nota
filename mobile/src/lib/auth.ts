@@ -16,6 +16,7 @@ export const normEmail = (e: string) => e.trim().toLowerCase();
 export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normEmail(e));
 
 export function friendly(message: string) {
+  if (/captcha/i.test(message)) return "Verifikasi captcha gagal atau kedaluwarsa. Coba lagi.";
   if (/rate limit|security purposes|too many/i.test(message)) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
   if (/invalid login credentials/i.test(message)) return "Email atau kata sandi salah.";
   if (/email not confirmed/i.test(message)) return "Email belum diverifikasi. Masuk pakai kode untuk verifikasi.";

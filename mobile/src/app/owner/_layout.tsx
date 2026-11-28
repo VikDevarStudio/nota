@@ -4,7 +4,7 @@ import { Button, Loading } from "@/components/nota/ui";
 import { RestaurantProvider, useRestaurant } from "@/features/owner/restaurant";
 import { C, F, T } from "@/theme";
 
-/** Setup wizard (profil → menu → meja) until setup_step reaches 3, then the tabs + pushed screens. */
+/** Setup wizard (profil → menu → meja) until setup_step reaches 3, then the plan screen until a trial/payment starts, then the tabs. */
 function OwnerStack() {
   const { restaurant, offline, reload } = useRestaurant();
   if (restaurant === undefined && offline)
@@ -16,7 +16,10 @@ function OwnerStack() {
       </View>
     );
   if (restaurant === undefined) return <Loading />;
-  const done = !!restaurant && restaurant.setup_step >= 3;
+  const setupDone = !!restaurant && restaurant.setup_step >= 3;
+  // Same rule as the bridge's state "belum": no trial started and never paid (both null on new outlets).
+  const needsPlan = setupDone && !restaurant.trial_ends_at && !restaurant.paid_until;
+  const done = setupDone && !needsPlan;
   return (
     <Stack
       screenOptions={{
@@ -29,8 +32,11 @@ function OwnerStack() {
         contentStyle: { backgroundColor: C.paper },
       }}
     >
-      <Stack.Protected guard={!done}>
+      <Stack.Protected guard={!setupDone}>
         <Stack.Screen name="setup" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={needsPlan}>
+        <Stack.Screen name="mulai" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={done}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

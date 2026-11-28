@@ -2,6 +2,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Brand } from "@/components/nota/brand";
+import { CAPTCHA_FAILED, useCaptcha } from "@/components/nota/captcha";
+import { Check } from "@/components/nota/profile-form";
 import { PasswordFields } from "@/components/nota/password-fields";
 import { Button, ErrorText, Field, Page } from "@/components/nota/ui";
 import { APP } from "@/lib/api";
@@ -25,6 +27,8 @@ export default function Masuk() {
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const captcha = useCaptcha();
 
   async function run(task: () => Promise<string | null | void>) {
     if (busy) return;
@@ -59,26 +63,34 @@ export default function Masuk() {
       if (bad) return bad;
       if (mode === "masuk") {
         if (!pw) return "Isi kata sandi";
-        const { error } = await supabase.auth.signInWithPassword({ email: e, password: pw });
+        const captchaToken = await captcha.token();
+        if (captchaToken === null) return CAPTCHA_FAILED;
+        const { error } = await supabase.auth.signInWithPassword({ email: e, password: pw, options: { captchaToken } });
         return error ? friendly(error.message) : null;
       }
       if (mode === "daftar") {
         if (name.trim().length < 2) return "Nama minimal 2 huruf";
         if (!strong(pw)) return "Kata sandi belum memenuhi semua syarat";
         if (pw !== confirm) return "Konfirmasi kata sandi tidak sama";
-        const { data, error } = await supabase.auth.signUp({ email: e, password: pw, options: { data: { full_name: name.trim().slice(0, 60) } } });
+        if (!consent) return "Centang persetujuan usia, Syarat Layanan, dan Kebijakan Privasi dulu.";
+        const captchaToken = await captcha.token();
+        if (captchaToken === null) return CAPTCHA_FAILED;
+        // terms_accepted: the DB trigger stamps profiles.terms_accepted_at from this metadata.
+        const { data, error } = await supabase.auth.signUp({ email: e, password: pw, options: { captchaToken, data: { full_name: name.trim().slice(0, 60), terms_accepted: "true" } } });
         if (error) return /already registered|already exists/i.test(error.message) ? TAKEN : friendly(error.message);
         if (data.user && data.user.identities?.length === 0) return TAKEN; // existing account (incl. Google)
         setVerify({ type: "signup", email: e });
         return;
       }
+      const captchaToken = await captcha.token();
+      if (captchaToken === null) return CAPTCHA_FAILED;
       if (mode === "kode") {
-        const { error } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true } });
+        const { error } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true, captchaToken } });
         if (error) return friendly(error.message);
         setVerify({ type: "email", email: e });
         return;
       }
-      const { error } = await supabase.auth.resetPasswordForEmail(e);
+      const { error } = await supabase.auth.resetPasswordForEmail(e, { captchaToken });
       if (error && !/not found/i.test(error.message)) return friendly(error.message);
       setVerify({ type: "recovery", email: e });
     });
@@ -140,9 +152,30 @@ export default function Masuk() {
       <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" placeholder="nama@email.com" />
       {mode === "masuk" && <Field label="Kata sandi" value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" />}
       {mode === "daftar" && <PasswordFields pw={pw} setPw={setPw} confirm={confirm} setConfirm={setConfirm} />}
+      {mode === "daftar" && (
+        <Check
+          checked={consent}
+          onToggle={() => setConsent((v) => !v)}
+          label="Saya berusia 18 tahun ke atas (atau memakai Nota dengan izin orang tua/wali) dan menyetujui Syarat Layanan serta Kebijakan Privasi."
+          text={
+            <>
+              Saya berusia 18 tahun ke atas (atau memakai Nota dengan izin orang tua/wali) dan menyetujui{" "}
+              <Text style={{ color: C.cobalt, textDecorationLine: "underline" }} onPress={() => router.push("/legal/syarat")}>
+                Syarat Layanan
+              </Text>{" "}
+              serta{" "}
+              <Text style={{ color: C.cobalt, textDecorationLine: "underline" }} onPress={() => router.push("/legal/privasi")}>
+                Kebijakan Privasi
+              </Text>
+              .
+            </>
+          }
+        />
+      )}
 
       <ErrorText>{error}</ErrorText>
-      <Button title={busy ? "Memproses…" : mode === "masuk" ? "Masuk" : mode === "daftar" ? "Daftar" : "Kirim kode"} loading={busy} onPress={submit} />
+      <Button title={busy ? "Memproses…" : mode === "masuk" ? "Masuk" : mode === "daftar" ? "Daftar" : "Kirim kode"} loading={busy} disabled={mode === "daftar" && !consent} onPress={submit} />
+      {captcha.element}
 
       <View>
         {mode === "masuk" && link("Lupa kata sandi?", () => switchTo("lupa"))}

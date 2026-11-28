@@ -4,7 +4,7 @@ import { cartActions } from "@/features/customer/cart";
 import { APP } from "./api";
 import { supabase } from "./supabase";
 
-export type Profile = { id: string; role: "customer" | "owner"; full_name: string | null; username: string | null; phone: string | null };
+export type Profile = { id: string; role: "customer" | "owner"; full_name: string | null; username: string | null; phone: string | null; terms_accepted_at: string | null };
 type Ctx = {
   loading: boolean;
   session: Session | null;
@@ -50,7 +50,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!s) return setProfile(null);
     setProfile((p) => (p?.id === s.user.id ? p : undefined));
     if (APP === "owner") await supabase.rpc("become_owner");
-    const { data, error } = await supabase.from("profiles").select("id, role, full_name, username, phone").eq("id", s.user.id).maybeSingle();
+    const { data, error } = await supabase.from("profiles").select("id, role, full_name, username, phone, terms_accepted_at").eq("id", s.user.id).maybeSingle();
     // null means "no profile yet" (→ lengkapi-profil), so a network error must not produce it: keep waiting and retry.
     if (error) {
       setTimeout(() => uidRef.current === s.user.id && loadProfile(s), 3000);

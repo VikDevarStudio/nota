@@ -66,7 +66,7 @@ export default function Ringkasan() {
         </Pressable>
       </View>
       <ErrorText>{error}</ErrorText>
-      {sub && (sub.state === "berakhir" || sub.daysLeft <= 3) && (
+      {sub && sub.state !== "belum" && (sub.state === "berakhir" || sub.daysLeft <= 3) && (
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push("/owner/langganan")}

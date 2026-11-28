@@ -14,6 +14,8 @@ export type Restaurant = {
   is_open: boolean;
   opening_hours: Record<string, { open?: string; close?: string }> | null;
   setup_step: number;
+  trial_ends_at: string | null;
+  paid_until: string | null;
 };
 export type Category = { id: string; name: string; sort: number };
 export type MenuItem = { id: string; name: string; description: string | null; price: number; photo_url: string | null; is_available: boolean; category_id: string | null; sort: number };

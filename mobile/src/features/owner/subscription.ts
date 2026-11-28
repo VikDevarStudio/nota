@@ -3,8 +3,9 @@ import { useLive } from "./data";
 
 export type Subscription = {
   restaurantId: string;
-  state: "trial" | "aktif" | "berakhir";
-  activeUntil: string;
+  /** "belum" = trial never started and never paid (owner must pick a plan). */
+  state: "belum" | "trial" | "aktif" | "berakhir";
+  activeUntil: string | null;
   daysLeft: number;
   history: { id: string; status: string; amount: number; method: string; paid_at: string | null; created_at: string; redirect_url: string | null }[];
 };
