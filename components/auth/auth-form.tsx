@@ -6,7 +6,7 @@ import { useCallback, useRef, useState, useTransition } from "react";
 import { googleUrl, loginPassword, sendCode, sendReset, signUp, verifyCode, type AuthResult, type CodeType } from "@/app/masuk/actions";
 import { Captcha, HCAPTCHA_SITEKEY, type CaptchaHandle } from "@/components/auth/captcha";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
-import { Button, Field } from "@/components/ui";
+import { Button, Dialog, Field } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { CodeInput } from "@/components/ui/CodeInput";
 
@@ -54,26 +54,6 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
       );
     if (mode === "kode") return run(() => sendCode({ email: f.email, captchaToken }), () => setVerify({ type: "email", email: f.email.trim() }));
     return run(() => sendReset({ email: f.email, captchaToken }), () => setVerify({ type: "recovery", email: f.email.trim() }));
-  }
-
-  if (verify) {
-    return (
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-1">
-          <h2 className="font-display text-section font-bold">Masukkan kode</h2>
-          <p className="text-body text-ink-2">
-            Kode verifikasi dikirim ke <span className="font-semibold text-ink">{verify.email}</span>. Cek juga folder Spam.
-          </p>
-        </div>
-        <CodeInput name="token" error={error ?? undefined} onComplete={(code) => !pending && run(() => verifyCode({ ...verify, token: code, next }), go)} />
-        <Button type="submit" fullWidth disabled={pending}>
-          {pending ? "Memeriksa…" : "Lanjut"}
-        </Button>
-        <button type="button" className="press self-center py-2 text-body font-semibold text-cobalt" onClick={() => (setVerify(null), setError(null))}>
-          Ganti email atau kirim ulang
-        </button>
-      </form>
-    );
   }
 
   const tab = (m: Mode, label: string) => (
@@ -140,7 +120,7 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
             </span>
           </label>
         )}
-        {error && (
+        {error && !verify && (
           <p role="alert" className="text-small text-err-tx">
             {error}
           </p>
@@ -167,6 +147,23 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
           </button>
         )}
       </div>
+      {/* Code entry as a popup over the form (the form stays behind it, so "Ganti email" just closes it). */}
+      <Dialog open={!!verify} onOpenChange={(o) => !o && (setVerify(null), setError(null))} title="Masukkan kode">
+        {verify && (
+          <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+            <p>
+              Kode verifikasi dikirim ke <span className="font-semibold text-ink">{verify.email}</span>. Cek juga folder Spam.
+            </p>
+            <CodeInput name="token" error={error ?? undefined} onComplete={(code) => !pending && run(() => verifyCode({ ...verify, token: code, next }), go)} />
+            <Button type="submit" fullWidth disabled={pending}>
+              {pending ? "Memeriksa…" : "Lanjut"}
+            </Button>
+            <button type="button" className="press self-center py-2 text-body font-semibold text-cobalt" onClick={() => (setVerify(null), setError(null))}>
+              Ganti email atau kirim ulang
+            </button>
+          </form>
+        )}
+      </Dialog>
     </div>
   );
 }

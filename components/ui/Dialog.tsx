@@ -19,7 +19,8 @@ export function Dialog({ open, onOpenChange, title, children, actions }: Props) 
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
-    cardRef.current?.focus();
+    // A field inside (e.g. a code input) gets focus; otherwise the card itself.
+    (cardRef.current?.querySelector("input") ?? cardRef.current)?.focus();
     return () => prev?.focus();
   }, [open]);
 

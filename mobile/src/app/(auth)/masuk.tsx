@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Modal, Pressable, Text, View } from "react-native";
 import { Brand } from "@/components/nota/brand";
 import { CAPTCHA_FAILED, useCaptcha } from "@/components/nota/captcha";
 import { CodeInput } from "@/components/nota/code-input";
@@ -104,21 +104,6 @@ export default function Masuk() {
     </Pressable>
   );
 
-  if (verify) {
-    return (
-      <Page>
-        <Brand />
-        <Text style={T.title}>Masukkan kode</Text>
-        <Text style={T.body}>
-          Kode verifikasi dikirim ke <Text style={{ fontFamily: F.sansSemi }}>{verify.email}</Text>. Cek juga folder Spam.
-        </Text>
-        <CodeInput value={token} onChange={setToken} onComplete={(c) => submit(c)} error={error} />
-        <Button title={busy ? "Memeriksa…" : "Lanjut"} loading={busy} onPress={() => submit()} />
-        {link("Ganti email atau kirim ulang", () => (setVerify(null), setToken(""), setError(null)))}
-      </Page>
-    );
-  }
-
   const tab = (m: Mode, label: string) => (
     <Pressable
       accessibilityRole="tab"
@@ -175,7 +160,7 @@ export default function Masuk() {
         />
       )}
 
-      <ErrorText>{error}</ErrorText>
+      <ErrorText>{verify ? null : error}</ErrorText>
       <Button title={busy ? "Memproses…" : mode === "masuk" ? "Masuk" : mode === "daftar" ? "Daftar" : "Kirim kode"} loading={busy} disabled={mode === "daftar" && !consent} onPress={() => submit()} />
       {captcha.element}
 
@@ -196,6 +181,20 @@ export default function Masuk() {
         </Text>
         .
       </Text>
+      {/* Code entry as a popup over the form; closing it ("Ganti email") returns to the form as it was. */}
+      <Modal visible={!!verify} transparent animationType="fade" statusBarTranslucent onRequestClose={() => (setVerify(null), setToken(""), setError(null))}>
+        <View style={{ flex: 1, backgroundColor: "rgba(23,24,28,0.5)", paddingHorizontal: 20, paddingTop: 120 }}>
+          <View accessibilityViewIsModal style={{ backgroundColor: C.white, borderRadius: R.ticket, padding: 20, gap: 16 }}>
+            <Text style={T.section} accessibilityRole="header">Masukkan kode</Text>
+            <Text style={T.body}>
+              Kode verifikasi dikirim ke <Text style={{ fontFamily: F.sansSemi }}>{verify?.email}</Text>. Cek juga folder Spam.
+            </Text>
+            <CodeInput value={token} onChange={setToken} onComplete={(c) => submit(c)} error={verify ? error : null} />
+            <Button title={busy ? "Memeriksa…" : "Lanjut"} loading={busy} onPress={() => submit()} />
+            {link("Ganti email atau kirim ulang", () => (setVerify(null), setToken(""), setError(null)))}
+          </View>
+        </View>
+      </Modal>
     </Page>
   );
 }
