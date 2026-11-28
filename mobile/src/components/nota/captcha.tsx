@@ -1,7 +1,7 @@
 import { createElement, useRef, type ComponentType, type ReactNode } from "react";
 
 // Minimal local shape of @hcaptcha/react-native-hcaptcha's default export (ConfirmHcaptcha), so typecheck passes without the package.
-type HcaptchaEvent = { nativeEvent: { data: string }; markUsed?: () => void };
+type HcaptchaEvent = { nativeEvent: { data: string }; success?: boolean; markUsed?: () => void };
 type HcaptchaRef = { show: () => void; hide: () => void };
 type HcaptchaProps = { ref: React.Ref<HcaptchaRef>; siteKey: string; baseUrl: string; languageCode: string; size?: "invisible" | "normal" | "compact"; showLoading?: boolean; onMessage: (e: HcaptchaEvent) => void };
 
@@ -39,8 +39,8 @@ export function useCaptcha(): { element: ReactNode; token: () => Promise<string 
     const d = e.nativeEvent.data;
     if (d === "open") return;
     ref.current?.hide();
-    // Event codes are short words ("cancel", "error", "expired", "challenge-closed", …); tokens are long strings.
-    if (d && d.length > 30) {
+    // Per the package README: success === true means `data` is the token; otherwise it's an event/error code.
+    if (e.success && d) {
       e.markUsed?.();
       settle(d);
     } else settle(null);
