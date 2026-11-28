@@ -38,6 +38,8 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
     });
   }
   const go = (r: { to?: string }) => r.to && router.replace(r.to);
+  // Switching mode starts a fresh form (key={mode} remounts fields + captcha), so nothing carries over.
+  const switchTo = (m: Mode) => (setMode(m), setError(null), setToken(null), setConsent(false));
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -62,7 +64,7 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
       type="button"
       role="tab"
       aria-selected={mode === m}
-      onClick={() => (setMode(m), setError(null))}
+      onClick={() => switchTo(m)}
       className={cx("press h-11 flex-1 rounded-full text-body font-semibold", mode === m ? "bg-white text-ink shadow-l1" : "text-ink-2")}
     >
       {label}
@@ -78,7 +80,7 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
         </div>
       )}
 
-      <form {...form} onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <form key={mode} {...form} onSubmit={submit} className="flex flex-col gap-4" noValidate>
         {mode === "lupa" && <p className="text-body text-ink-2">Masukkan email akunmu. Kami kirim kode untuk membuat kata sandi baru.</p>}
         {mode === "kode" && <p className="text-body text-ink-2">Tanpa kata sandi: kami kirim kode verifikasi ke emailmu.</p>}
         {mode === "daftar" && <Field label="Nama lengkap" name="fullName" autoComplete="name" placeholder="Budi Santoso" maxLength={60} required />}
@@ -86,7 +88,7 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
         {mode === "masuk" && (
           <div className="flex flex-col items-end gap-1">
             <Field label="Kata sandi" name="password" type="password" autoComplete="current-password" required className="w-full" />
-            <button type="button" className="press py-1 text-small font-semibold text-cobalt" onClick={() => (setMode("lupa"), setError(null))}>
+            <button type="button" className="press py-1 text-small font-semibold text-cobalt" onClick={() => switchTo("lupa")}>
               Lupa kata sandi?
             </button>
           </div>
@@ -121,12 +123,12 @@ export function AuthForm({ initialMode = "masuk", defaultNext }: { initialMode?:
 
       <div className="flex flex-col items-center gap-1">
         {mode !== "kode" ? (
-          <button type="button" className="press py-2 text-body font-semibold text-cobalt" onClick={() => (setMode("kode"), setError(null))}>
+          <button type="button" className="press py-2 text-body font-semibold text-cobalt" onClick={() => switchTo("kode")}>
             Masuk pakai kode email
           </button>
         ) : null}
         {(mode === "kode" || mode === "lupa") && (
-          <button type="button" className="press py-2 text-body font-semibold text-ink-2" onClick={() => (setMode("masuk"), setError(null))}>
+          <button type="button" className="press py-2 text-body font-semibold text-ink-2" onClick={() => switchTo("masuk")}>
             Kembali ke masuk dengan kata sandi
           </button>
         )}

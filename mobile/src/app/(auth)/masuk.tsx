@@ -102,7 +102,16 @@ export default function Masuk() {
       setVerify({ type: "recovery", email: e });
     });
 
-  const switchTo = (m: Mode) => (setMode(m), setError(null));
+  // Each mode starts empty: nothing typed in Masuk carries over to Daftar (or the other way).
+  const switchTo = (m: Mode) => {
+    setMode(m);
+    setError(null);
+    setName("");
+    setEmail("");
+    setPw("");
+    setConfirm("");
+    setConsent(false);
+  };
   const link = (label: string, onPress: () => void, color: string = C.cobalt) => (
     <Pressable accessibilityRole="button" onPress={onPress} style={{ paddingVertical: 10, alignSelf: "center" }}>
       <Text style={{ fontFamily: F.sansSemi, fontSize: 15, color }}>{label}</Text>
