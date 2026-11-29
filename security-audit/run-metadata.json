@@ -1,0 +1,24 @@
+{
+  "run_id": "nota-run-1",
+  "repo": "nota",
+  "target": "repository root (web app) and mobile/ (Expo app)",
+  "source_ref": {"commit": "c758eae", "branch": "t-minus-audit", "dirty": false},
+  "profile": "quick",
+  "scope_paths": ["."],
+  "budget": null,
+  "execution_policy": "sandboxed-source-and-local-only",
+  "execution_note": "No OS-enforced sandbox is available on this Windows host, so no target code (build, tests, PGlite, app) was executed. All checks are source-only.",
+  "output_location_note": "Outputs are inside the repo under security-audit/ because the requester selected that path and asked for them to be committed; the skill's default is an external, ignored directory.",
+  "validator_note": "The validator CLIs refuse on Windows (no O_NOFOLLOW). Their exported validateDocument functions were run on the parsed files instead; both returned no errors.",
+  "selected_companions": ["DATA-ISOLATION-AND-LIFECYCLE.md", "WEB-PROTOCOL-AND-AUTH.md", "DESKTOP-MOBILE-AND-LOCAL-IPC.md", "CLIENT-SIDE.md"],
+  "prior_runs": [],
+  "prior_context": ["LAUNCH_AUDIT_REPORT.md (read as context, not as prior skill records)"],
+  "agents": {
+    "parent": "reconnaissance, hunting (single wave, not delegated), ledger and report",
+    "verify-auth-confirm": "Phase 3+5 verifier for auth-confirm-token-hash-login-csrf",
+    "verify-email-name": "Phase 3+5 verifier for auth-email-template-user-metadata-name-injection",
+    "critic-final": "single final coverage critic"
+  },
+  "shared_file_owner": "parent",
+  "run_status": "complete"
+}

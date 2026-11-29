@@ -1,0 +1,1292 @@
+[
+  {
+    "coverage_id": "Supabase%2C%20Vercel%20and%20Midtrans%20dashboard%20settings::Provider%20configuration%20not%20in%20source::profile%2Fquick%2Fall-in-scope-subsystems::CLOUD-AND-DEPLOYMENT.md%23Core%20discipline",
+    "canonical_refs": {
+      "surface": "Supabase, Vercel and Midtrans dashboard settings",
+      "boundary": "Provider configuration not in source",
+      "attack_class": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+      "subsystem": "profile/quick/all-in-scope-subsystems"
+    },
+    "surface": "Supabase, Vercel and Midtrans dashboard settings",
+    "boundary": "Provider configuration not in source",
+    "attack_class": "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "starting_paths": [
+      "LAUNCH_AUDIT_REPORT.md"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "out_of_scope",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "Read code only: dashboard auth settings (secure password/email change, OTP expiry, CAPTCHA, leaked-password protection), installed email templates and env values were not observed; LAUNCH_AUDIT_REPORT.md tracks them as Human items."
+    ]
+  },
+  {
+    "coverage_id": "app%23server%20actions%20in%20app%2F%2A%2A%2Factions.ts::lib%2Fauth.ts%23requireRole%20and%20getCurrentUser::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "app#server actions in app/**/actions.ts",
+      "boundary": "lib/auth.ts#requireRole and getCurrentUser",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "app#server actions in app/**/actions.ts",
+    "boundary": "lib/auth.ts#requireRole and getCurrentUser",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Access control",
+    "starting_paths": [
+      "app/owner/actions.ts",
+      "app/keranjang/actions.ts",
+      "app/notifikasi/actions.ts",
+      "app/owner/reservasi/actions.ts",
+      "app/owner/pesanan/actions.ts",
+      "app/reservasi/actions.ts",
+      "proxy.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#Browser-session attack classes",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "app/owner/actions.ts",
+      "app/keranjang/actions.ts",
+      "app/notifikasi/actions.ts",
+      "app/owner/reservasi/actions.ts",
+      "app/owner/pesanan/actions.ts",
+      "app/reservasi/actions.ts",
+      "proxy.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "app/owner/actions.ts",
+          "app/keranjang/actions.ts",
+          "app/notifikasi/actions.ts",
+          "app/owner/reservasi/actions.ts",
+          "app/owner/pesanan/actions.ts",
+          "app/reservasi/actions.ts",
+          "proxy.ts"
+        ],
+        "invariant": "Each exported server action authenticates and relies on RLS for object scope.",
+        "method": "source",
+        "result": "All actions call requireRole/getCurrentUser and write through the user-scoped client; id parameters are protected by RLS USING clauses. Next server-action Origin check covers CSRF for cookie sessions.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "app%23server-rendered%20%5Bid%5D%20pages%20and%20lib%2Fdata%20readers::User-scoped%20createClient%20plus%20RLS::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "app#server-rendered [id] pages and lib/data readers",
+      "boundary": "User-scoped createClient plus RLS",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "app#server-rendered [id] pages and lib/data readers",
+    "boundary": "User-scoped createClient plus RLS",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Access control",
+    "starting_paths": [
+      "lib/data/orders.ts",
+      "lib/data/reservations.ts",
+      "lib/data/dashboard.ts",
+      "app/pesanan/[id]/page.tsx",
+      "app/owner/(app)/pesanan/[id]/page.tsx"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Tenant and object-isolation attack classes",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "deferred",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "quick_profile_final_critic: Dynamic pages and remaining lib/data readers not individually reviewed (RLS still applies)."
+    ]
+  },
+  {
+    "coverage_id": "app%2Fakun%2Factions.ts%23deleteAccount%20and%20app%2Fapi%2Fakun%2Fekspor%2Froute.ts%23GET::lib%2Freauth.ts%23isRecent::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Feature%20abuse%20and%20data%20leakage",
+    "canonical_refs": {
+      "surface": "app/akun/actions.ts#deleteAccount and app/api/akun/ekspor/route.ts#GET",
+      "boundary": "lib/reauth.ts#isRecent",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Feature abuse and data leakage"
+    },
+    "surface": "app/akun/actions.ts#deleteAccount and app/api/akun/ekspor/route.ts#GET",
+    "boundary": "lib/reauth.ts#isRecent",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Feature abuse and data leakage",
+    "starting_paths": [
+      "app/akun/actions.ts",
+      "app/api/akun/ekspor/route.ts",
+      "lib/data/export.ts",
+      "lib/reauth.ts",
+      "supabase/migrations/20261126000014_account_deletion.sql"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Feature abuse and data leakage",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Deletion, revocation, and lifecycle attack classes",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "app/akun/actions.ts",
+      "app/api/akun/ekspor/route.ts",
+      "lib/data/export.ts",
+      "lib/reauth.ts",
+      "supabase/migrations/20261126000014_account_deletion.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "app/akun/actions.ts",
+          "app/api/akun/ekspor/route.ts",
+          "lib/data/export.ts",
+          "lib/reauth.ts",
+          "supabase/migrations/20261126000014_account_deletion.sql"
+        ],
+        "invariant": "Export returns only the caller's data; deletion needs a recent sign-in and removes only the caller.",
+        "method": "source",
+        "result": "Export reads through RLS filtered by user.id; deletion uses verified amr timestamps (15 min) and deletes user.id only; orders anonymised by FK set null.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "app%2Fapi%2Fmobile%2F%5Baction%5D%2Froute.ts%23POST::lib%2Fsupabase%2Fserver.ts%23bearerToken%20and%20lib%2Fauth.ts%23getCurrentUser::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "app/api/mobile/[action]/route.ts#POST",
+      "boundary": "lib/supabase/server.ts#bearerToken and lib/auth.ts#getCurrentUser",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "app/api/mobile/[action]/route.ts#POST",
+    "boundary": "lib/supabase/server.ts#bearerToken and lib/auth.ts#getCurrentUser",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Access control",
+    "starting_paths": [
+      "app/api/mobile/[action]/route.ts",
+      "lib/supabase/server.ts",
+      "lib/auth.ts",
+      "mobile/src/lib/api.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#Browser-session attack classes",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "app/api/mobile/[action]/route.ts",
+      "lib/supabase/server.ts",
+      "lib/auth.ts",
+      "mobile/src/lib/api.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "app/api/mobile/[action]/route.ts",
+          "lib/supabase/server.ts",
+          "lib/auth.ts",
+          "mobile/src/lib/api.ts"
+        ],
+        "invariant": "The JSON bridge acts only for the verified JWT subject and cannot be driven by browser cookies.",
+        "method": "source",
+        "result": "Fixed action allow-list; Bearer required before dispatch; createClient ignores cookies when a Bearer is present; each action re-checks role or ownership.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "app%2Fapi%2Fpayments%2Fwebhook%2Froute.ts%23POST::lib%2Fmidtrans.ts%23verifyNotificationSignature::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Cryptography%20and%20secrets",
+    "canonical_refs": {
+      "surface": "app/api/payments/webhook/route.ts#POST",
+      "boundary": "lib/midtrans.ts#verifyNotificationSignature",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets"
+    },
+    "surface": "app/api/payments/webhook/route.ts#POST",
+    "boundary": "lib/midtrans.ts#verifyNotificationSignature",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "starting_paths": [
+      "app/api/payments/webhook/route.ts",
+      "lib/midtrans.ts",
+      "lib/payments.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Cryptography and secrets",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "app/api/payments/webhook/route.ts",
+      "lib/midtrans.ts",
+      "lib/payments.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "app/api/payments/webhook/route.ts",
+          "lib/midtrans.ts",
+          "lib/payments.ts"
+        ],
+        "invariant": "Only Midtrans-signed notifications trigger a sync, and paid state comes from the Midtrans API.",
+        "method": "source",
+        "result": "SHA-512 over order_id+status_code+gross_amount+key with timingSafeEqual; body only used as a hint, syncPayment re-reads status. Sandbox-only key check refuses production keys. A non-string signature_key causes a 500 (robustness only).",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "app%2Fauth%2Fconfirm%2Froute.ts%23GET::lib%2Fafter-sign-in.ts%23afterSignIn%20and%20Supabase%20Auth%20verifyOtp::profile%2Fquick%2Fall-in-scope-subsystems::WEB-PROTOCOL-AND-AUTH.md%23Browser-session%20attack%20classes",
+    "canonical_refs": {
+      "surface": "app/auth/confirm/route.ts#GET",
+      "boundary": "lib/after-sign-in.ts#afterSignIn and Supabase Auth verifyOtp",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Browser-session attack classes"
+    },
+    "surface": "app/auth/confirm/route.ts#GET",
+    "boundary": "lib/after-sign-in.ts#afterSignIn and Supabase Auth verifyOtp",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Browser-session attack classes",
+    "starting_paths": [
+      "app/auth/confirm/route.ts",
+      "lib/after-sign-in.ts",
+      "app/masuk/actions.ts",
+      "lib/auth.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#Browser-session attack classes",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "app/auth/confirm/route.ts",
+      "lib/after-sign-in.ts",
+      "app/masuk/actions.ts",
+      "lib/auth.ts",
+      "lib/supabase/server.ts",
+      "proxy.ts",
+      "supabase/templates/magic-link.html"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "app/auth/confirm/route.ts",
+          "lib/after-sign-in.ts",
+          "app/masuk/actions.ts",
+          "lib/auth.ts"
+        ],
+        "invariant": "A sign-in link only signs in the browser that started the flow.",
+        "method": "source",
+        "result": "token_hash branch verifies any hash from the query string with no browser binding, then runs afterSignIn (become_owner on the owner app). Sent to independent verification.",
+        "artifact": null
+      },
+      {
+        "agent_id": "verify-auth-confirm",
+        "reviewed_paths": [
+          "app/auth/confirm/route.ts",
+          "lib/supabase/server.ts",
+          "proxy.ts",
+          "lib/after-sign-in.ts",
+          "supabase/templates/magic-link.html",
+          "app/masuk/actions.ts"
+        ],
+        "invariant": "A sign-in link only signs in the browser that started the flow.",
+        "method": "source",
+        "result": "Independent verifier: trace holds, no refuting control in source; kept as needs_validation (provider /verify behaviour and token_hash availability are outside the repo; no sandbox to reproduce).",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "auth-confirm-token-hash-login-csrf"
+    ],
+    "unresolved": [
+      "needs_validation: Supabase Auth token_hash cross-browser acceptance and attacker access to their own token_hash are provider/dashboard facts."
+    ]
+  },
+  {
+    "coverage_id": "app%2Fcari%20and%20lib%2Fdata%2Fcatalog.ts%23searchCatalog::lib%2Fdata%2Fcatalog.ts%23PostgREST%20filter%20sanitisation::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Injection",
+    "canonical_refs": {
+      "surface": "app/cari and lib/data/catalog.ts#searchCatalog",
+      "boundary": "lib/data/catalog.ts#PostgREST filter sanitisation",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Injection"
+    },
+    "surface": "app/cari and lib/data/catalog.ts#searchCatalog",
+    "boundary": "lib/data/catalog.ts#PostgREST filter sanitisation",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Injection",
+    "starting_paths": [
+      "lib/data/catalog.ts",
+      "mobile/src/app/(customer)/cari.tsx",
+      "app/cari/page.tsx"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "lib/data/catalog.ts",
+      "mobile/src/app/(customer)/cari.tsx",
+      "app/cari/page.tsx"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "lib/data/catalog.ts",
+          "mobile/src/app/(customer)/cari.tsx",
+          "app/cari/page.tsx"
+        ],
+        "invariant": "Search text cannot change PostgREST filter structure.",
+        "method": "source",
+        "result": "Both web and mobile strip % _ , ( ) before building the or= filter; target tables are anon-readable anyway.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "app%2Fmasuk%2Factions.ts%23setNewPassword%20and%20mobile%2Fsrc%2Fapp%2Fsandi-baru.tsx::Supabase%20auth.updateUser%20with%20session%20only::profile%2Fquick%2Fall-in-scope-subsystems::WEB-PROTOCOL-AND-AUTH.md%23MFA%2C%20passkey%2C%20and%20account-transition%20attack%20classes",
+    "canonical_refs": {
+      "surface": "app/masuk/actions.ts#setNewPassword and mobile/src/app/sandi-baru.tsx",
+      "boundary": "Supabase auth.updateUser with session only",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#MFA, passkey, and account-transition attack classes"
+    },
+    "surface": "app/masuk/actions.ts#setNewPassword and mobile/src/app/sandi-baru.tsx",
+    "boundary": "Supabase auth.updateUser with session only",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#MFA, passkey, and account-transition attack classes",
+    "starting_paths": [
+      "app/masuk/actions.ts",
+      "mobile/src/app/sandi-baru.tsx",
+      "app/akun/actions.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Core discipline",
+      "WEB-PROTOCOL-AND-AUTH.md#MFA, passkey, and account-transition attack classes",
+      "WEB-PROTOCOL-AND-AUTH.md#Universal moves",
+      "WEB-PROTOCOL-AND-AUTH.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "deferred",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "quick_profile_final_critic: Password change has no recent-sign-in gate or other-session revocation in source (already a Human item: Secure password change in LAUNCH_AUDIT_REPORT.md V1)."
+    ]
+  },
+  {
+    "coverage_id": "app%2Fowner%2Factions.ts%23uploadPhoto%20and%20storage%20bucket%20menu-photos::supabase%2Fmigrations%2F20261125000004_menu_photos_bucket.sql%23storage%20policies::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Resource%20and%20file%20handling",
+    "canonical_refs": {
+      "surface": "app/owner/actions.ts#uploadPhoto and storage bucket menu-photos",
+      "boundary": "supabase/migrations/20261125000004_menu_photos_bucket.sql#storage policies",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Resource and file handling"
+    },
+    "surface": "app/owner/actions.ts#uploadPhoto and storage bucket menu-photos",
+    "boundary": "supabase/migrations/20261125000004_menu_photos_bucket.sql#storage policies",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Resource and file handling",
+    "starting_paths": [
+      "app/owner/actions.ts",
+      "lib/image-type.ts",
+      "supabase/migrations/20261125000004_menu_photos_bucket.sql",
+      "mobile/src/features/owner/photo.tsx"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "app/owner/actions.ts",
+      "lib/image-type.ts",
+      "supabase/migrations/20261125000004_menu_photos_bucket.sql",
+      "mobile/src/features/owner/photo.tsx"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "app/owner/actions.ts",
+          "lib/image-type.ts",
+          "supabase/migrations/20261125000004_menu_photos_bucket.sql",
+          "mobile/src/features/owner/photo.tsx"
+        ],
+        "invariant": "An owner writes objects only under their own restaurant folder, as images.",
+        "method": "source",
+        "result": "Insert/update/delete policies cast the first folder to uuid and require is_restaurant_owner; update has no WITH CHECK so USING applies to the new row; bucket MIME allow-list and 2 MB; server sniffs magic bytes; random object names.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "components%20and%20mobile%20screens%23notification%20links%20and%20photo_url%20rendering::React%20escaping%2C%20link%20allow-lists%2C%20next%2Fimage%20remotePatterns::profile%2Fquick%2Fall-in-scope-subsystems::CLIENT-SIDE.md%23UI-redress%20and%20navigation%20attack%20classes",
+    "canonical_refs": {
+      "surface": "components and mobile screens#notification links and photo_url rendering",
+      "boundary": "React escaping, link allow-lists, next/image remotePatterns",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "CLIENT-SIDE.md#UI-redress and navigation attack classes"
+    },
+    "surface": "components and mobile screens#notification links and photo_url rendering",
+    "boundary": "React escaping, link allow-lists, next/image remotePatterns",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "CLIENT-SIDE.md#UI-redress and navigation attack classes",
+    "starting_paths": [
+      "app/notifikasi/list.tsx",
+      "components/owner/notification-list.tsx",
+      "mobile/src/app/owner/notifikasi.tsx",
+      "components/ui/TicketCard.tsx",
+      "app/r/[slug]/page.tsx",
+      "mobile/src/lib/api.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "CLIENT-SIDE.md#Core discipline",
+      "CLIENT-SIDE.md#UI-redress and navigation attack classes",
+      "CLIENT-SIDE.md#Universal moves",
+      "CLIENT-SIDE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "app/notifikasi/list.tsx",
+      "components/owner/notification-list.tsx",
+      "mobile/src/app/owner/notifikasi.tsx",
+      "components/ui/TicketCard.tsx",
+      "app/r/[slug]/page.tsx",
+      "mobile/src/lib/api.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "app/notifikasi/list.tsx",
+          "components/owner/notification-list.tsx",
+          "mobile/src/app/owner/notifikasi.tsx",
+          "components/ui/TicketCard.tsx",
+          "app/r/[slug]/page.tsx",
+          "mobile/src/lib/api.ts"
+        ],
+        "invariant": "Stored owner-controlled values cannot run script or redirect other users.",
+        "method": "source",
+        "result": "No dangerouslySetInnerHTML; notification links allow-listed; owner-set photo_url only feeds image src. Hunter candidate (owner-set photo_url on an unconfigured host crashes /jelajah for everyone) refuted: next/image throws only when NODE_ENV is not production (node_modules/next/dist/shared/lib/image-loader.js:54).",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "lib%2Fpayments.ts%23startPayment%20startDepositPayment%20startSubscriptionPayment%20syncPayment::lib%2Fpayments.ts%23service-role%20ownership%20re-checks::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "lib/payments.ts#startPayment startDepositPayment startSubscriptionPayment syncPayment",
+      "boundary": "lib/payments.ts#service-role ownership re-checks",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "lib/payments.ts#startPayment startDepositPayment startSubscriptionPayment syncPayment",
+    "boundary": "lib/payments.ts#service-role ownership re-checks",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Access control",
+    "starting_paths": [
+      "lib/payments.ts",
+      "app/bayar/actions.ts",
+      "app/reservasi/actions.ts",
+      "app/owner/langganan/actions.ts",
+      "app/owner/pesanan/actions.ts",
+      "lib/data/owner.ts",
+      "app/akun/actions.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Tenant and object-isolation attack classes",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "lib/payments.ts",
+      "app/bayar/actions.ts",
+      "app/reservasi/actions.ts",
+      "app/owner/langganan/actions.ts",
+      "app/owner/pesanan/actions.ts",
+      "lib/data/owner.ts",
+      "app/akun/actions.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "lib/payments.ts",
+          "app/bayar/actions.ts",
+          "app/reservasi/actions.ts",
+          "app/owner/langganan/actions.ts",
+          "app/owner/pesanan/actions.ts",
+          "lib/data/owner.ts",
+          "app/akun/actions.ts"
+        ],
+        "invariant": "Every service-role call acts only on a resource the caller owns.",
+        "method": "source",
+        "result": "All createAdminClient/syncPayment call sites are preceded by an RLS read or an explicit customer_id/owner_id comparison; amounts come from the database. isPaid() in setOrderStatus runs before the RLS update but returns nothing to the caller.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "mobile%2Fsrc%2Fapp%2Fauth.tsx%23custom-scheme%20OAuth%20callback::mobile%2Fsrc%2Flib%2Fauth.ts%23PKCE%20exchange::profile%2Fquick%2Fall-in-scope-subsystems::DESKTOP-MOBILE-AND-LOCAL-IPC.md%23Deep-link%2C%20callback%2C%20and%20navigation%20attack%20classes",
+    "canonical_refs": {
+      "surface": "mobile/src/app/auth.tsx#custom-scheme OAuth callback",
+      "boundary": "mobile/src/lib/auth.ts#PKCE exchange",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Deep-link, callback, and navigation attack classes"
+    },
+    "surface": "mobile/src/app/auth.tsx#custom-scheme OAuth callback",
+    "boundary": "mobile/src/lib/auth.ts#PKCE exchange",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Deep-link, callback, and navigation attack classes",
+    "starting_paths": [
+      "mobile/src/app/auth.tsx",
+      "mobile/src/lib/auth.ts",
+      "mobile/src/lib/supabase.ts",
+      "mobile/app.config.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Deep-link, callback, and navigation attack classes",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "mobile/src/app/auth.tsx",
+      "mobile/src/lib/auth.ts",
+      "mobile/src/lib/supabase.ts",
+      "mobile/app.config.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "mobile/src/app/auth.tsx",
+          "mobile/src/lib/auth.ts",
+          "mobile/src/lib/supabase.ts",
+          "mobile/app.config.ts"
+        ],
+        "invariant": "A deep link cannot sign the app into another account or leak a session.",
+        "method": "source",
+        "result": "flowType pkce; the code is exchanged with the verifier held on the device, so a hijacked or injected nota:// link cannot complete or fixate a session.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "mobile%2Fsrc%2Flib%2Fsupabase.ts%23session%20persistence::Android%20app%20sandbox::profile%2Fquick%2Fall-in-scope-subsystems::DESKTOP-MOBILE-AND-LOCAL-IPC.md%23Application-state%20and%20device-lifecycle%20attack%20classes",
+    "canonical_refs": {
+      "surface": "mobile/src/lib/supabase.ts#session persistence",
+      "boundary": "Android app sandbox",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Application-state and device-lifecycle attack classes"
+    },
+    "surface": "mobile/src/lib/supabase.ts#session persistence",
+    "boundary": "Android app sandbox",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Application-state and device-lifecycle attack classes",
+    "starting_paths": [
+      "mobile/src/lib/supabase.ts",
+      "mobile/app.config.ts",
+      "mobile/eas.json"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Core discipline",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Application-state and device-lifecycle attack classes",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Universal moves",
+      "DESKTOP-MOBILE-AND-LOCAL-IPC.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "mobile/src/lib/supabase.ts",
+      "mobile/app.config.ts",
+      "mobile/eas.json"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "mobile/src/lib/supabase.ts",
+          "mobile/app.config.ts",
+          "mobile/eas.json"
+        ],
+        "invariant": "Session tokens are not readable by other apps.",
+        "method": "source",
+        "result": "Session stored unencrypted in expo-sqlite inside the app sandbox (already listed as accepted in LAUNCH_AUDIT_REPORT.md). No cross-app read path in source; hardening note only.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "next.config.ts%20and%20proxy.ts%23headers%2C%20dev%20routes%2C%20app%20routing::proxy.ts%23route%20gating::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Obvious%20things",
+    "canonical_refs": {
+      "surface": "next.config.ts and proxy.ts#headers, dev routes, app routing",
+      "boundary": "proxy.ts#route gating",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Obvious things"
+    },
+    "surface": "next.config.ts and proxy.ts#headers, dev routes, app routing",
+    "boundary": "proxy.ts#route gating",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Obvious things",
+    "starting_paths": [
+      "next.config.ts",
+      "proxy.ts",
+      "lib/site.ts",
+      "lib/supabase/admin.ts",
+      "mobile/.gitignore"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Obvious things",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "next.config.ts",
+      "proxy.ts",
+      "lib/site.ts",
+      "lib/supabase/admin.ts",
+      "mobile/.gitignore"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "next.config.ts",
+          "proxy.ts",
+          "lib/site.ts",
+          "lib/supabase/admin.ts",
+          "mobile/.gitignore"
+        ],
+        "invariant": "No debug route, secret, or host-header trust reaches production.",
+        "method": "source",
+        "result": "/dev returns 404 in production; siteUrl refuses header fallback in production; service key only in server-only module; .env ignored. CSP lacks script-src (hardening, already listed).",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%23PostgREST%20table%20access%20by%20anon%20and%20authenticated::supabase%2Fmigrations%2F20261125000001_init.sql%23RLS%20policies%20and%20column%20grants::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "supabase/migrations#PostgREST table access by anon and authenticated",
+      "boundary": "supabase/migrations/20261125000001_init.sql#RLS policies and column grants",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "supabase/migrations#PostgREST table access by anon and authenticated",
+    "boundary": "supabase/migrations/20261125000001_init.sql#RLS policies and column grants",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Access control",
+    "starting_paths": [
+      "supabase/migrations/20261125000001_init.sql",
+      "supabase/migrations/20261125000003_explicit_grants.sql",
+      "supabase/migrations/20261126000012_audit_fixes.sql",
+      "supabase/migrations/20261126000013_username.sql",
+      "supabase/migrations/20261126000016_terms_consent.sql",
+      "supabase/migrations/20261127000017_owner_subscription.sql"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Tenant and object-isolation attack classes",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "supabase/migrations/20261125000001_init.sql",
+      "supabase/migrations/20261125000003_explicit_grants.sql",
+      "supabase/migrations/20261126000012_audit_fixes.sql",
+      "supabase/migrations/20261126000013_username.sql",
+      "supabase/migrations/20261126000016_terms_consent.sql",
+      "supabase/migrations/20261127000017_owner_subscription.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "supabase/migrations/20261125000001_init.sql",
+          "supabase/migrations/20261125000003_explicit_grants.sql",
+          "supabase/migrations/20261126000012_audit_fixes.sql",
+          "supabase/migrations/20261126000013_username.sql",
+          "supabase/migrations/20261126000016_terms_consent.sql",
+          "supabase/migrations/20261127000017_owner_subscription.sql"
+        ],
+        "invariant": "A principal reads or writes only rows and columns its role owns.",
+        "method": "source",
+        "result": "RLS enabled on all 11 tables; writes limited by column grants; bank columns and billing columns not client-readable/writable after migrations 12 and 17. No cross-tenant read or write path found.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%23RPC%20create_order%20create_reservation%20start_trial%20become_owner%20reservation_full_slots::supabase%2Fmigrations%23SECURITY%20DEFINER%20function%20checks::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "supabase/migrations#RPC create_order create_reservation start_trial become_owner reservation_full_slots",
+      "boundary": "supabase/migrations#SECURITY DEFINER function checks",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "supabase/migrations#RPC create_order create_reservation start_trial become_owner reservation_full_slots",
+    "boundary": "supabase/migrations#SECURITY DEFINER function checks",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Business logic",
+    "starting_paths": [
+      "supabase/migrations/20261126000008_full_slots_deposit_credit.sql",
+      "supabase/migrations/20261126000009_one_reservation_per_day.sql",
+      "supabase/migrations/20261126000011_become_owner.sql",
+      "supabase/migrations/20261126000015_order_rate_limit.sql",
+      "supabase/migrations/20261128000019_trial_on_click.sql",
+      "supabase/migrations/20261125000002_lock_functions.sql"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "supabase/migrations/20261126000008_full_slots_deposit_credit.sql",
+      "supabase/migrations/20261126000009_one_reservation_per_day.sql",
+      "supabase/migrations/20261126000011_become_owner.sql",
+      "supabase/migrations/20261126000015_order_rate_limit.sql",
+      "supabase/migrations/20261128000019_trial_on_click.sql",
+      "supabase/migrations/20261125000002_lock_functions.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "supabase/migrations/20261126000008_full_slots_deposit_credit.sql",
+          "supabase/migrations/20261126000009_one_reservation_per_day.sql",
+          "supabase/migrations/20261126000011_become_owner.sql",
+          "supabase/migrations/20261126000015_order_rate_limit.sql",
+          "supabase/migrations/20261128000019_trial_on_click.sql",
+          "supabase/migrations/20261125000002_lock_functions.sql"
+        ],
+        "invariant": "Prices, totals, credits and trial state are computed and checked in the database, not taken from the client.",
+        "method": "source",
+        "result": "create_order recomputes prices from menu_items of the same restaurant, qty 1-99 after grouping, deposit credit single-use by unique index; start_trial one-time with row lock; trigger functions revoked from API roles. No exploitable logic flaw found.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%23Realtime%20postgres_changes%20publications::Realtime%20per-subscriber%20RLS%20vs%20column%20grants::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "supabase/migrations#Realtime postgres_changes publications",
+      "boundary": "Realtime per-subscriber RLS vs column grants",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "supabase/migrations#Realtime postgres_changes publications",
+    "boundary": "Realtime per-subscriber RLS vs column grants",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Access control",
+    "starting_paths": [
+      "supabase/migrations/20261125000001_init.sql",
+      "supabase/migrations/20261127000018_catalog_realtime.sql",
+      "components/realtime-refresh.tsx"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Tenant and object-isolation attack classes",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "deferred",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "quick_profile_final_critic: Realtime path not reviewed; check that published tables expose no column hidden by grants (published: orders, payments, notifications, reservations, restaurants, menu_items, tables)."
+    ]
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%23UPDATE%20orders.status%20and%20reservations.status%20and%20table_id::supabase%2Fmigrations%2F20261126000012_audit_fixes.sql%23guard_order_update%20and%20guard_reservation_update::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "supabase/migrations#UPDATE orders.status and reservations.status and table_id",
+      "boundary": "supabase/migrations/20261126000012_audit_fixes.sql#guard_order_update and guard_reservation_update",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "supabase/migrations#UPDATE orders.status and reservations.status and table_id",
+    "boundary": "supabase/migrations/20261126000012_audit_fixes.sql#guard_order_update and guard_reservation_update",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Business logic",
+    "starting_paths": [
+      "supabase/migrations/20261126000012_audit_fixes.sql",
+      "supabase/migrations/20261126000007_reservations.sql",
+      "supabase/migrations/20261126000006_no_customer_cancel_after_paid.sql"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Tenant and object-isolation attack classes",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "supabase/migrations/20261126000012_audit_fixes.sql",
+      "supabase/migrations/20261126000007_reservations.sql",
+      "supabase/migrations/20261126000006_no_customer_cancel_after_paid.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "supabase/migrations/20261126000012_audit_fixes.sql",
+          "supabase/migrations/20261126000007_reservations.sql",
+          "supabase/migrations/20261126000006_no_customer_cancel_after_paid.sql"
+        ],
+        "invariant": "Customers can only cancel their own unpaid order or reservation and cannot assign tables.",
+        "method": "source",
+        "result": "Hunter candidate (customer writes reservations.table_id to block another restaurant's table slot) refuted during hunting: migration 12 lines 72-76 reject any table_id change by a non-owner or to another restaurant's table.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "supabase%2Fmigrations%23pg_cron%20expire_unpaid_reservations%20and%20subscription_daily::Cron%20transitions%20vs%20late%20Midtrans%20settlement%20in%20lib%2Fpayments.ts%23syncPayment::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "supabase/migrations#pg_cron expire_unpaid_reservations and subscription_daily",
+      "boundary": "Cron transitions vs late Midtrans settlement in lib/payments.ts#syncPayment",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "supabase/migrations#pg_cron expire_unpaid_reservations and subscription_daily",
+    "boundary": "Cron transitions vs late Midtrans settlement in lib/payments.ts#syncPayment",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Business logic",
+    "starting_paths": [
+      "supabase/migrations/20261126000010_expire_unpaid_reservations.sql",
+      "supabase/migrations/20261127000017_owner_subscription.sql",
+      "supabase/migrations/20261125000005_payments_snap.sql",
+      "lib/payments.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Deletion, revocation, and lifecycle attack classes",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "deferred",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "quick_profile_final_critic: Late settlement of a payment the cron already expired was not traced."
+    ]
+  },
+  {
+    "coverage_id": "supabase%2Ftemplates%23confirm-signup%20magic-link%20reset-password::supabase%2Fmigrations%2F20261128000019_trial_on_click.sql%23handle_new_user%20metadata%20handling::profile%2Fquick%2Fall-in-scope-subsystems::ATTACK-CLASSES.md%23Injection",
+    "canonical_refs": {
+      "surface": "supabase/templates#confirm-signup magic-link reset-password",
+      "boundary": "supabase/migrations/20261128000019_trial_on_click.sql#handle_new_user metadata handling",
+      "subsystem": "profile/quick/all-in-scope-subsystems",
+      "attack_class": "ATTACK-CLASSES.md#Injection"
+    },
+    "surface": "supabase/templates#confirm-signup magic-link reset-password",
+    "boundary": "supabase/migrations/20261128000019_trial_on_click.sql#handle_new_user metadata handling",
+    "subsystem": "All in-scope subsystems (quick profile)",
+    "attack_class": "ATTACK-CLASSES.md#Injection",
+    "starting_paths": [
+      "supabase/templates/confirm-signup.html",
+      "supabase/templates/magic-link.html",
+      "supabase/templates/reset-password.html",
+      "app/masuk/actions.ts",
+      "mobile/src/app/(auth)/masuk.tsx",
+      "supabase/migrations/20261128000019_trial_on_click.sql"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "AI-AND-LLM.md#Core discipline",
+        "reason": "No AI or LLM feature in source."
+      },
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+        "reason": "TypeScript and SQL only; no native code in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "parent",
+    "reviewed_paths": [
+      "supabase/templates/confirm-signup.html",
+      "supabase/templates/magic-link.html",
+      "supabase/templates/reset-password.html",
+      "app/masuk/actions.ts",
+      "mobile/src/app/(auth)/masuk.tsx",
+      "supabase/migrations/20261128000019_trial_on_click.sql",
+      "supabase/migrations/20261125000001_init.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "parent",
+        "reviewed_paths": [
+          "supabase/templates/confirm-signup.html",
+          "supabase/templates/magic-link.html",
+          "supabase/templates/reset-password.html",
+          "app/masuk/actions.ts",
+          "mobile/src/app/(auth)/masuk.tsx",
+          "supabase/migrations/20261128000019_trial_on_click.sql"
+        ],
+        "invariant": "Auth emails carry no attacker-chosen text next to the code.",
+        "method": "source",
+        "result": "Templates render raw_user_meta_data full_name, whose only length cap is client-side. Sent to independent verification.",
+        "artifact": null
+      },
+      {
+        "agent_id": "verify-email-name",
+        "reviewed_paths": [
+          "supabase/templates/confirm-signup.html",
+          "supabase/templates/magic-link.html",
+          "supabase/templates/reset-password.html",
+          "mobile/src/app/(auth)/masuk.tsx",
+          "app/masuk/actions.ts",
+          "supabase/migrations/20261128000019_trial_on_click.sql",
+          "supabase/migrations/20261125000001_init.sql"
+        ],
+        "invariant": "Auth emails carry no attacker-chosen text next to the code.",
+        "method": "source",
+        "result": "Independent verifier: trace holds, metadata cap is client-side only; kept as needs_validation (template installation, provider metadata limits and CAPTCHA are dashboard facts).",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "auth-email-template-user-metadata-name-injection"
+    ],
+    "unresolved": [
+      "needs_validation: whether the repo templates are installed in the Supabase project and whether the provider bounds user_metadata are deployment facts."
+    ]
+  }
+]
