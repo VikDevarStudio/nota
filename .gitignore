@@ -43,3 +43,6 @@ next-env.d.ts
 !.env.example
 # Full audit report contains deployment details; the sanitized copy lives in examples/
 LAUNCH_AUDIT_REPORT.md
+# Playwright
+/test-results/
+/playwright-report/

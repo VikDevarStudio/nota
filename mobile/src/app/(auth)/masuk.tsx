@@ -146,11 +146,11 @@ export default function Masuk() {
       {mode === "lupa" && <Text style={T.body}>Masukkan email akunmu. Kami kirim kode untuk membuat kata sandi baru.</Text>}
       {mode === "kode" && <Text style={T.body}>Tanpa kata sandi: kami kirim kode verifikasi ke emailmu.</Text>}
 
-      {mode === "daftar" && <Field label="Nama lengkap" value={name} onChangeText={setName} autoComplete="name" placeholder="Budi Santoso" maxLength={60} />}
-      <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" placeholder="nama@email.com" />
+      {mode === "daftar" && <Field required label="Nama lengkap" value={name} onChangeText={setName} autoComplete="name" placeholder="Budi Santoso" maxLength={60} />}
+      <Field required label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" placeholder="nama@email.com" />
       {mode === "masuk" && (
         <View style={{ gap: 2 }}>
-          <Field label="Kata sandi" value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" />
+          <Field required label="Kata sandi" value={pw} onChangeText={setPw} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" />
           <Pressable accessibilityRole="button" onPress={() => switchTo("lupa")} style={{ alignSelf: "flex-end", paddingVertical: 8 }}>
             <Text style={{ fontFamily: F.sansSemi, fontSize: 14, color: C.cobalt }}>Lupa kata sandi?</Text>
           </Pressable>

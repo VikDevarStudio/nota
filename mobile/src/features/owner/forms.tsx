@@ -48,7 +48,7 @@ export function RestaurantForm({ restaurant, submitLabel, onDone }: { restaurant
   const toggle = (d: string) => setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]));
   return (
     <View style={{ gap: 16 }}>
-      <Field label="Nama restoran" value={name} onChangeText={setName} maxLength={80} autoComplete="organization" />
+      <Field required label="Nama restoran" value={name} onChangeText={setName} maxLength={80} autoComplete="organization" />
       <Field label="Alamat" value={address} onChangeText={setAddress} maxLength={160} autoComplete="street-address" />
       <Field label="Jenis masakan" value={cuisine} onChangeText={setCuisine} maxLength={60} placeholder="Contoh: Masakan Padang" />
       <PhotoPicker label="Foto sampul (opsional)" emptyLabel="+ Tambah foto sampul" url={restaurant?.photo_url} picked={photo} onPick={setPhoto} />
@@ -114,6 +114,7 @@ function CategoryPicker({ categories, value, onChange }: { categories: Category[
 export function PriceField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <Field
+      required
       label="Harga"
       value={value}
       onChangeText={(t) => onChange(t.replace(/\D/g, "").slice(0, 8))}
@@ -170,7 +171,7 @@ export function ItemForm({
   return (
     <View style={{ gap: 16 }}>
       {!quick && <PhotoPicker emptyLabel="+ Tambah foto menu" url={item?.photo_url} picked={photo} onPick={setPhoto} />}
-      <Field label="Nama menu" value={name} onChangeText={setName} maxLength={80} placeholder={quick ? "Contoh: Nasi goreng" : undefined} />
+      <Field required label="Nama menu" value={name} onChangeText={setName} maxLength={80} placeholder={quick ? "Contoh: Nasi goreng" : undefined} />
       <PriceField value={price} onChange={setPrice} />
       {!quick && (
         <Field label="Deskripsi (opsional)" value={desc} onChangeText={setDesc} maxLength={200} multiline helper={`${desc.length}/200`} style={{ minHeight: 88, textAlignVertical: "top" }} />
@@ -248,7 +249,7 @@ export function CategoryAdd({ restaurantId, onAdded }: { restaurantId: string; o
   }
   return (
     <View style={{ gap: 8 }}>
-      <Field label="Nama kategori" value={name} onChangeText={setName} maxLength={40} placeholder="Contoh: Minuman" onSubmitEditing={add} returnKeyType="done" />
+      <Field required label="Nama kategori" value={name} onChangeText={setName} maxLength={40} placeholder="Contoh: Minuman" onSubmitEditing={add} returnKeyType="done" />
       <ErrorText>{error}</ErrorText>
       <Button title={busy ? "Menambah…" : "Tambah kategori"} variant="secondary" loading={busy} disabled={!name.trim()} onPress={add} />
     </View>
@@ -288,7 +289,7 @@ function CategoryRow({ category, count, onChanged }: { category: Category; count
   if (editing)
     return (
       <View style={{ padding: 16, gap: 8, backgroundColor: C.white }}>
-        <Field label="Nama kategori" value={name} onChangeText={setName} maxLength={40} autoFocus />
+        <Field required label="Nama kategori" value={name} onChangeText={setName} maxLength={40} autoFocus />
         <ErrorText>{error}</ErrorText>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Button
@@ -371,7 +372,7 @@ export function TableAddForm({ restaurant, nextNumber, onAdded }: { restaurant: 
   }
   return (
     <View style={{ gap: 16 }}>
-      <Field label="Nomor meja" value={number} onChangeText={(t) => setNumber(t.replace(/\D/g, "").slice(0, 3))} keyboardType="number-pad" style={{ fontFamily: F.mono }} />
+      <Field required label="Nomor meja" value={number} onChangeText={(t) => setNumber(t.replace(/\D/g, "").slice(0, 3))} keyboardType="number-pad" style={{ fontFamily: F.mono }} />
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <Text style={[T.small, { fontFamily: F.sansMedium }]}>Kapasitas (orang)</Text>
         <Stepper label="Kapasitas" value={capacity} onChange={setCapacity} min={1} max={50} />

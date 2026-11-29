@@ -40,8 +40,9 @@ export function ProfileForm({ submitLabel = "Simpan" }: { submitLabel?: string }
 
   return (
     <>
-      <Field label="Nama lengkap" value={name} onChangeText={setName} autoComplete="name" maxLength={60} />
+      <Field required label="Nama lengkap" value={name} onChangeText={setName} autoComplete="name" maxLength={60} />
       <Field
+        required
         label="Username"
         value={username}
         onChangeText={setUsername}

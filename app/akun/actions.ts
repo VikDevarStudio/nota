@@ -1,11 +1,11 @@
 "use server";
 
 import { z } from "zod";
-import { getCurrentUser, safeNext } from "@/lib/auth";
+import { getCurrentUser, recentlySignedIn, safeNext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export type ProfileResult = { ok: true; to?: string } | { ok: false; error: string };
+export type ProfileResult = { ok: true; to?: string } | { ok: false; error: string; reauth?: true };
 
 const schema = z.object({
   fullName: z.string().trim().min(2, "Nama minimal 2 huruf").max(60),
@@ -48,6 +48,8 @@ export async function deleteAccount(raw: { confirm: string }): Promise<ProfileRe
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Masuk dulu." };
   if (raw.confirm.trim().toUpperCase() !== "HAPUS") return { ok: false, error: "Ketik HAPUS untuk konfirmasi." };
+  // Re-auth: a stolen or long-lived session can't delete the account on its own.
+  if (!recentlySignedIn(user)) return { ok: false, reauth: true, error: "Demi keamanan, masuk ulang dulu. Setelah itu kamu punya 15 menit untuk menghapus akun." };
   const db = await createClient();
   const [own, active, booked] = await Promise.all([
     db.from("restaurants").select("id", { count: "exact", head: true }).eq("owner_id", user.id),

@@ -38,11 +38,14 @@ export function Button({
   );
 }
 
-export function Field({ label, error, helper, right, style, ...rest }: { label: string; error?: string | null; helper?: string; right?: ReactNode } & TextInputProps) {
+export function Field({ label, error, helper, right, required, style, ...rest }: { label: string; error?: string | null; helper?: string; right?: ReactNode; required?: boolean } & TextInputProps) {
   const [focus, setFocus] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      <Text style={[T.small, { fontFamily: F.sansMedium }]}>{label}</Text>
+      <Text style={[T.small, { fontFamily: F.sansMedium }]}>
+        {label}
+        {required && <Text style={{ color: C.errTx }}> *</Text>}
+      </Text>
       <View
         style={{
           minHeight: 48,
@@ -55,7 +58,7 @@ export function Field({ label, error, helper, right, style, ...rest }: { label: 
         }}
       >
         <TextInput
-          accessibilityLabel={label}
+          accessibilityLabel={required ? `${label}, wajib diisi` : label}
           placeholderTextColor={C.ink3}
           onFocus={(e) => (setFocus(true), rest.onFocus?.(e))}
           onBlur={(e) => (setFocus(false), rest.onBlur?.(e))}

@@ -13,6 +13,7 @@ const LEGAL = [
   ["/legal/syarat", "Syarat Layanan"],
   ["/legal/refund", "Kebijakan Refund"],
   ["/legal/cookie", "Kebijakan Cookie"],
+  ["/legal/aksesibilitas", "Aksesibilitas"],
 ] as const;
 
 export default function Akun() {

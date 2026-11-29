@@ -14,7 +14,7 @@ export function PasswordFields({ pw, setPw, confirm, setConfirm, label = "Kata s
   );
   return (
     <View style={{ gap: 12 }}>
-      <Field label={label} value={pw} onChangeText={setPw} secureTextEntry={!show} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" maxLength={72} right={eye} />
+      <Field required label={label} value={pw} onChangeText={setPw} secureTextEntry={!show} autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" maxLength={72} right={eye} />
       <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 4 }}>
         {PASSWORD_RULES.map((r) => {
           const ok = r.test(pw);
@@ -26,6 +26,7 @@ export function PasswordFields({ pw, setPw, confirm, setConfirm, label = "Kata s
         })}
       </View>
       <Field
+        required
         label="Ulangi kata sandi"
         value={confirm}
         onChangeText={setConfirm}

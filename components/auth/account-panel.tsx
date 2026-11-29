@@ -21,6 +21,7 @@ export function AccountPanel({ user }: { user: CurrentUser }) {
           ["/legal/syarat", "Syarat Layanan"],
           ["/legal/refund", "Kebijakan Refund"],
           ["/legal/cookie", "Kebijakan Cookie"],
+          ["/legal/aksesibilitas", "Aksesibilitas"],
           ["/api/akun/ekspor", "Unduh data saya"],
           ["/legal/hapus-akun", "Hapus akun"],
         ].map(([href, label]) =>

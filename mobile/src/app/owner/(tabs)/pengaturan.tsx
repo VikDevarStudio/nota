@@ -15,6 +15,7 @@ const LEGAL = [
   ["syarat", "Syarat Layanan"],
   ["refund", "Kebijakan Refund"],
   ["cookie", "Kebijakan Cookie"],
+  ["aksesibilitas", "Aksesibilitas"],
   ["hapus-akun", "Hapus akun"],
 ] as const;
 

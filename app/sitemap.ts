@@ -11,6 +11,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/jelajah` },
     { url: `${SITE}/unduh` },
     ...restaurants.map((r) => ({ url: `${SITE}/r/${r.slug}` })),
-    ...["privasi", "syarat", "refund", "cookie"].map((p) => ({ url: `${SITE}/legal/${p}` })),
+    ...["privasi", "syarat", "refund", "cookie", "aksesibilitas"].map((p) => ({ url: `${SITE}/legal/${p}` })),
   ];
 }

@@ -7,7 +7,7 @@ export const CONTACT = process.env.EXPO_PUBLIC_CONTACT_EMAIL ?? "";
 /** A block is a paragraph (string) or a bullet list (string[]). */
 export type Block = string | string[];
 export type LegalDoc = { title: string; sections: { heading?: string; blocks: Block[] }[] };
-export type LegalSlug = "privasi" | "syarat" | "refund" | "cookie" | "hapus-akun";
+export type LegalSlug = "privasi" | "syarat" | "refund" | "cookie" | "aksesibilitas" | "hapus-akun";
 
 export const LEGAL: Record<LegalSlug, LegalDoc> = {
   privasi: {
@@ -136,6 +136,28 @@ export const LEGAL: Record<LegalSlug, LegalDoc> = {
         blocks: ["Pembayaran langganan tidak dapat dikembalikan untuk periode yang sudah berjalan. Jika terjadi tagihan ganda karena kesalahan sistem, hubungi kami untuk pengembalian."],
       },
       { heading: "Mode uji", blocks: ["Selama proyek ini, pembayaran berjalan di mode sandbox Midtrans sehingga tidak ada dana sungguhan yang perlu dikembalikan."] },
+    ],
+  },
+  aksesibilitas: {
+    title: "Pernyataan Aksesibilitas",
+    sections: [
+      { blocks: ["Draf: pernyataan ini belum ditinjau oleh pihak yang berkompeten.", "Nota menargetkan standar WCAG 2.2 level AA untuk web dan aplikasi Android."] },
+      {
+        heading: "Yang sudah kami lakukan",
+        blocks: [
+          [
+            "Setiap kolom isian punya label, dan tombol ikon punya nama untuk pembaca layar.",
+            "Web bisa dipakai penuh dengan keyboard, dengan penanda fokus yang terlihat.",
+            "Warna teks dan tombol memenuhi rasio kontras AA. Status tidak hanya ditandai dengan warna.",
+            "Kolom wajib ditandai dengan bintang (*).",
+          ],
+        ],
+      },
+      {
+        heading: "Yang belum sempurna",
+        blocks: [["Pengujian manual dengan pembaca layar (TalkBack, NVDA) belum lengkap.", "Halaman pembayaran Midtrans dan login Google dikelola pihak lain."]],
+      },
+      { heading: "Laporkan kendala", blocks: ["Kalau ada bagian yang sulit dipakai, hubungi kami lewat kontak di bawah. Sebutkan halaman dan perangkat yang kamu pakai."] },
     ],
   },
   cookie: {

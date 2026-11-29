@@ -15,6 +15,11 @@ export function Field({ label, error, helper, className, disabled, ...rest }: Pr
     <div className={cx("flex flex-col gap-1.5", className)}>
       <label htmlFor={uid} className="font-sans text-small font-medium text-ink-2">
         {label}
+        {rest.required && (
+          <span aria-hidden className="text-err-tx">
+            {" "}*
+          </span>
+        )}
       </label>
       <input
         id={uid}
